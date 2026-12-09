@@ -4,9 +4,9 @@
 
 **Dependencies:** Waits for: 2. Software architecture waits for the hardware block diagram from 4.
 
-**Owner:** [name]
+**Owner:** Vibha Hande
 
-**Status:** open
+**Status:** In progress
 
 **Rules**
 - Use the common Word template (folder 01_management/template).
