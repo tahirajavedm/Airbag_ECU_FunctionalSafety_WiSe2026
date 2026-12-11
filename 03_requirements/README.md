@@ -7,7 +7,8 @@
 **Owner:** Vibha Hande
 
 **Status:** In progress
-
+ SRS and SCD v0.2 uploaded 2026-12-11. VVP and SWA drafts, final 13 Dec.
+ 
 **Rules**
 - Use the common Word template (folder 01_management/template).
 - Name files `[DocID]_[Title]_v[version].docx`, for example `HARA_Airbag_ECU_v0.1.docx`.
