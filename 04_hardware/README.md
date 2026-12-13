@@ -4,9 +4,9 @@
 
 **Dependencies:** Waits for: SRS and safety concept from 3.
 
-**Owner:** [name]
+**Owner:** Chris Rohan Yeeda
 
-**Status:** open
+**Status:** In progress. HWD v0.5 and block diagram uploaded 2026-12-13, aligned to SRS/SCD v0.2.
 
 **Rules**
 - Use the common Word template (folder 01_management/template).
