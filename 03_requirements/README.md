@@ -6,7 +6,9 @@
 
 **Owner:** Vibha Hande
 
-**Status:** In progress
+**Status:** Completed
+SRS v0.5, SWA v0.5, SCD v0.6, VVP v0.6: power-on test of watchdog and supply monitor (SR-11)
+
  SRS, SCD, VVP, SWA v0.4 uploaded 2026-12-14
 
  SRS, SCD, VVP, SWA v0.3 uploaded 2026-12-14. Review in #10
