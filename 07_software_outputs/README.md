@@ -6,7 +6,7 @@
 
 **Owner:** Sakshi Chatane
 
-**Status:** v0.2 in review (reviewer: role 6, Shivani)
+**Status:** v0.3 in review (reviewer: role 6, Shivani)
 
 **Rules**
 - Use the common Word template (folder 01_management/template).
@@ -16,14 +16,14 @@
 ## Content
 | Path | Content |
 |---|---|
-| `docs/SWD-OUT_Airbag_ECU_v0.2.docx` | Module design SWM-06 to SWM-11, CAN frames, trace, module test results |
+| `docs/SWD-OUT_Airbag_ECU_v0.3.docx` | Module design SWM-06 to SWM-11, CAN frames, trace, module test results |
 | `docs/Role7_trace_rows.xlsx` | Rows for the trace matrix and the document list (role 1 copies them in) |
 | `docs/fig/` | Figures (Graphviz `.dot` source and `.png`) |
 | `firmware/AirbagECU_Out/` | Arduino Due code. Same code on both boards |
 | `tests/test_out.cpp` | Module tests MT-07-01 to MT-07-42 (part of TC-22, TC-25) |
 | `tests/fake_hal.h` | PC model of the 2oo2 output stage (HWD 7.6) with fault injection |
 | `tests/run_tests.sh` | Builds and runs the tests (lab and target build), measures coverage |
-| `tests/results/` | Test reports, console output, coverage (txt and html) |
+| `tests/results/` | Test reports (lab and target build), coverage summary. Detailed html coverage: run `run_tests.sh` |
 
 ## Modules
 | ID | File | Function |
@@ -59,7 +59,7 @@ Role 6 implements `void role6GetOutput(Role6Output *o)` (struct in `afs_types.h`
 
 One ID per channel: two nodes sending the same ID with different data collide on CAN.
 
-**A-05 (main ECU rule):** a crash event is valid only if 0x050 and 0x051 are both valid (CRC, alive counter, channel bit), both report a fired airbag and arrive within 20 ms of each other. Check function: `a05CrashEvent()` in `can_comm.cpp` (for the PC main ECU of role 8).
+**A-08 (main ECU rule, SRS v0.4; A-05 in HWD 7.16):** a crash event is valid only if 0x050 and 0x051 are both valid (CRC, alive counter, channel bit), both report a fired airbag and arrive within 20 ms of each other. Check function: `a05CrashEvent()` in `can_comm.cpp` (for the PC main ECU of role 8).
 
 ## Watchdog start-up (HWD v0.7 7.8)
 `setup()` serves WDI first (first falling edge within 9.35 ms after the reset delay). Then every 5 ms, also during the 3 s start-up.
