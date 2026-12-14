@@ -6,7 +6,7 @@
 
 **Owner:** Shivani Rajendraprasad Dimri
 
-**Status:** [SWI6 v0.3](docs/SWI6_Airbag_ECU_v0.3.docx) (software evidence v0.2) ready for review, 15 December 2026.
+**Status:** [SWI6 v0.3](docs/SWI6_Airbag_ECU_v0.3.docx) (software evidence v0.2) Review Role 7.
 
 ## Content
 
