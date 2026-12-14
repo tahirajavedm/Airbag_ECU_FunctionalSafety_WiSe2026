@@ -14,7 +14,7 @@ Airbag Electronic Control Unit (ECU). Safety analysis, requirements, architectur
 | 4 | Hardware and realization | | |
 | 5 | Calculations and architecture verification | | |
 | 6 | Software: inputs and logic | | |
-| 7 | Software: outputs, CAN and modes | | |
+| 7 | Software: outputs, CAN and modes |Sakshi Chatane | Sakshi-Chatane|
 | 8 | Testing | | |
 
 ## Folders
