@@ -6,9 +6,60 @@
 
 **Owner:** Sakshi Chatane
 
-**Status:** open
+**Status:** v0.2 in review (reviewer: role 6, Shivani)
 
 **Rules**
 - Use the common Word template (folder 01_management/template).
 - Name files `[DocID]_[Title]_v[version].docx`, for example `HARA_Airbag_ECU_v0.1.docx`.
 - Label items with IDs (SG-01, SR-01, TC-01).
+
+## Content
+| Path | Content |
+|---|---|
+| `docs/SWD-OUT_Airbag_ECU_v0.2.docx` | Module design SWM-06 to SWM-11, CAN frames, trace, module test results |
+| `docs/Role7_trace_rows.xlsx` | Rows for the trace matrix and the document list (role 1 copies them in) |
+| `docs/fig/` | Figures (Graphviz `.dot` source and `.png`) |
+| `firmware/AirbagECU_Out/` | Arduino Due code. Same code on both boards |
+| `tests/test_out.cpp` | Module tests MT-07-01 to MT-07-42 (part of TC-22, TC-25) |
+| `tests/fake_hal.h` | PC model of the 2oo2 output stage (HWD 7.6) with fault injection |
+| `tests/run_tests.sh` | Builds and runs the tests (lab and target build), measures coverage |
+| `tests/results/` | Test reports, console output, coverage (txt and html) |
+
+## Modules
+| ID | File | Function |
+|---|---|---|
+| SWM-06 | output_driver.cpp | Own airbag switches, fire pulse, warning lamp |
+| SWM-07 | output_readback.cpp | Read-back of HS, LS and lamp nodes |
+| SWM-08 | watchdog_handler.cpp | Checkpoints, TPS3430 service every 5 ms |
+| SWM-09 | can_comm.cpp | Crash frame, status frame, main ECU check |
+| SWM-10 | mode_manager.cpp, out_app.cpp | STARTUP, ARMED, CRASH, FAULT, self-test |
+| SWM-11 | fault_manager.cpp | Faults to safe states SS-01 to SS-04, lamp |
+
+## Build and upload (Arduino Due)
+1. Arduino IDE: board package "Arduino SAM Boards (Due)", library `due_can`.
+2. In `AirbagECU_Out.ino` set `AFS_CHANNEL`: `CH_A` for Due 1 (low side), `CH_B` for Due 2 (high side).
+3. Upload. Serial Monitor 115200 baud. Demo commands without Role 6 code: `d` `p` `a` crash, `b` baby seat, `i` seat invalid, `r` sensor range fault, `l` plausibility fault, `x` corrupted command, `s` status.
+
+## Module tests
+```
+pip install gcovr
+./tests/run_tests.sh
+```
+Result SW 0x03: 42 of 42 passed (lab and target build). Statement coverage 100 %, branch coverage 95.2 %.
+
+## Interface to Role 6
+Role 6 implements `void role6GetOutput(Role6Output *o)` (struct in `afs_types.h`): `fireCmd`, `fireCmdInv` (= ~fireCmd), `seatState` (0 none, 1 baby seat, 2 invalid), `faults6` (bit0 range, bit1 plausibility, bit2 seat invalid, bit3 memory, bit4 cross link).
+
+## CAN (role 7 owns IF-08, IF-09; IDs accepted in HWD v0.7)
+| Frame | ID | Timing |
+|---|---|---|
+| Crash frame channel A / B | 0x050 / 0x051 | At the firing decision, 2 repeats every 10 ms |
+| Status frame channel A / B | 0x052 / 0x053 | 10 ms |
+| Main ECU (RX) | 0x100, 2 byte | 100 ms, timeout 300 ms |
+
+One ID per channel: two nodes sending the same ID with different data collide on CAN.
+
+**A-05 (main ECU rule):** a crash event is valid only if 0x050 and 0x051 are both valid (CRC, alive counter, channel bit), both report a fired airbag and arrive within 20 ms of each other. Check function: `a05CrashEvent()` in `can_comm.cpp` (for the PC main ECU of role 8).
+
+## Watchdog start-up (HWD v0.7 7.8)
+`setup()` serves WDI first (first falling edge within 9.35 ms after the reset delay). Then every 5 ms, also during the 3 s start-up.
