@@ -7,7 +7,9 @@
 **Owner:** Vibha Hande
 
 **Status:** In progress
+
  SRS, SCD, VVP, SWA v0.3 uploaded 2026-12-14. Review in #10
+ 
  SRS and SCD v0.2 uploaded 2026-12-11. VVP and SWA drafts, final 13 Dec.
  
 **Rules**
