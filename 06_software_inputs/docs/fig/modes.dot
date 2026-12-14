@@ -1,0 +1,4 @@
+digraph modes {
+  node [shape=box];
+  "Cold start" -> "Watchdog test" -> "External reset" -> "Startup" -> "Mode check" -> "Normal sampling";
+}

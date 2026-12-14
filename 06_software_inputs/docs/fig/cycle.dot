@@ -1,0 +1,4 @@
+digraph cycle {
+  node [shape=box];
+  "Input pair" -> "State integrity" -> "Validation" -> "Decision" -> "Seat filter" -> "Handoff";
+}

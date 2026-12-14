@@ -1,0 +1,561 @@
+Filename                      Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover    MC/DC Conditions    Missed Conditions     Cover
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Inputs.h                           67                 0   100.00%           5                 0   100.00%          52                 0   100.00%          70                 0   100.00%                  26                    0   100.00%
+DueInputs.h                         3                 0   100.00%           3                 0   100.00%           7                 0   100.00%           0                 0         -                   0                    0         -
+Role6Output.cpp                    46                 0   100.00%           4                 0   100.00%          30                 0   100.00%          28                 0   100.00%                   4                    0   100.00%
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                             116                 0   100.00%          12                 0   100.00%          89                 0   100.00%          98                 0   100.00%                  30                    0   100.00%
+
+Statement review: 63/63 executed (host test hook excluded)
+Inputs.h:16 executed
+Inputs.h:21 executed
+Inputs.h:22 executed
+Inputs.h:29 executed
+Inputs.h:34 executed
+Inputs.h:40 executed
+Inputs.h:41 executed
+Inputs.h:42 executed
+Inputs.h:43 executed
+Inputs.h:45 executed
+Inputs.h:46 executed
+Inputs.h:47 executed
+Inputs.h:50 executed
+Inputs.h:55 executed
+Inputs.h:56 executed
+Inputs.h:57 executed
+Inputs.h:58 executed
+Inputs.h:59 executed
+Inputs.h:60 executed
+Inputs.h:61 executed
+Inputs.h:62 executed
+Inputs.h:65 executed
+Inputs.h:66 executed
+Inputs.h:68 executed
+Inputs.h:71 executed
+Inputs.h:74 executed
+Inputs.h:75 executed
+Inputs.h:76 executed
+Inputs.h:77 executed
+Inputs.h:79 executed
+Inputs.h:80 executed
+Inputs.h:81 executed
+Inputs.h:82 executed
+Inputs.h:83 executed
+Inputs.h:84 executed
+Inputs.h:85 executed
+Inputs.h:86 executed
+Inputs.h:21 guarded body executed
+Inputs.h:66 guarded body executed
+Inputs.h:75 guarded body executed
+Inputs.h:76 guarded body executed
+Inputs.h:77 guarded body executed
+DueInputs.h:6 executed
+DueInputs.h:9 executed
+DueInputs.h:12 executed
+Role6Output.cpp:12 executed
+Role6Output.cpp:13 executed
+Role6Output.cpp:21 executed
+Role6Output.cpp:22 executed
+Role6Output.cpp:23 executed
+Role6Output.cpp:24 executed
+Role6Output.cpp:26 executed
+Role6Output.cpp:27 executed
+Role6Output.cpp:29 executed
+Role6Output.cpp:33 executed
+Role6Output.cpp:37 executed
+Role6Output.cpp:38 executed
+Role6Output.cpp:39 executed
+Role6Output.cpp:40 executed
+Role6Output.cpp:43 executed
+Role6Output.cpp:44 executed
+Role6Output.cpp:22 guarded body executed
+Role6Output.cpp:43 guarded body executed
+Inputs.h:
+    1|       |#pragma once
+    2|       |#include <stdint.h>
+    3|       |
+    4|       |namespace inputs {
+    5|       |// Lab model only. One paired sample per 1 ms tick.
+    6|       |struct ChannelA { int accel, gyro, pressure, seat; };
+    7|       |struct ChannelB { int accel, seat; };
+    8|       |struct Sample { ChannelA a; ChannelB b; };
+    9|       |struct Result {
+   10|       |    bool initialSeatPending;
+   11|       |    bool driver, passenger; // SWI-04 simulated requests
+   12|       |    bool rangeFault, disagreement, seatFault, memoryFault; // SWI-07
+   13|       |};
+   14|       |
+   15|   308k|inline bool within(int value, int low, int high) {
+   16|   308k|    return value >= low && value <= high;
+  ------------------
+  |  Branch (16:12): [True: 295k, False: 13.1k]
+  |  Branch (16:28): [True: 225k, False: 69.6k]
+  ------------------
+  |---> MC/DC Decision Region (16:12) to (16:41)
+  |
+  |  Number of Conditions: 2
+  |     Condition C1 --> (16:12)
+  |     Condition C2 --> (16:28)
+  |
+  |  Executed MC/DC Test Vectors:
+  |
+  |     C1, C2    Result
+  |  1 { F,  -  = F      }
+  |  2 { T,  F  = F      }
+  |  3 { T,  T  = T      }
+  |
+  |  C1-Pair: covered: (1,3)
+  |  C2-Pair: covered: (2,3)
+  |  MC/DC Coverage for Decision: 100.00%
+  |
+  ------------------
+   17|   308k|}
+   18|       |
+   19|       |// SWM-04. Zero means invalid. No permission during a transition.
+   20|  73.4k|inline int seatCode(int raw) {
+   21|  73.4k|    if (within(raw, 560, 1120)) return 1;
+  ------------------
+  |  Branch (21:9): [True: 8.33k, False: 65.1k]
+  ------------------
+   22|  65.1k|    return within(raw, 1800, 2300) ? 2 : 0;
+  ------------------
+  |  Branch (22:12): [True: 59.3k, False: 5.72k]
+  ------------------
+   23|  73.4k|}
+   24|       |
+   25|       |// SWM-05. Protect all state retained across ticks.
+   26|       |struct State {
+   27|       |    uint32_t word = 0;
+   28|       |    uint32_t inverse = UINT32_MAX;
+   29|  39.8k|    bool valid() const { return (word ^ inverse) == UINT32_MAX; }
+   30|       |};
+   31|       |
+   32|       |// SWM-03. Isolate the vote so each condition can be tested independently.
+   33|  27.5k|inline bool qualifies(bool enabled, bool disagreement, bool impactA, bool impactB) {
+   34|  27.5k|    return enabled && !disagreement && impactA && impactB;
+  ------------------
+  |  Branch (34:12): [True: 14.9k, False: 12.6k]
+  |  Branch (34:23): [True: 7.79k, False: 7.13k]
+  |  Branch (34:40): [True: 189, False: 7.61k]
+  |  Branch (34:51): [True: 188, False: 1]
+  ------------------
+  |---> MC/DC Decision Region (34:12) to (34:58)
+  |
+  |  Number of Conditions: 4
+  |     Condition C1 --> (34:12)
+  |     Condition C2 --> (34:23)
+  |     Condition C3 --> (34:40)
+  |     Condition C4 --> (34:51)
+  |
+  |  Executed MC/DC Test Vectors:
+  |
+  |     C1, C2, C3, C4    Result
+  |  1 { F,  -,  -,  -  = F      }
+  |  2 { T,  F,  -,  -  = F      }
+  |  3 { T,  T,  F,  -  = F      }
+  |  4 { T,  T,  T,  F  = F      }
+  |  5 { T,  T,  T,  T  = T      }
+  |
+  |  C1-Pair: covered: (1,5)
+  |  C2-Pair: covered: (2,5)
+  |  C3-Pair: covered: (3,5)
+  |  C4-Pair: covered: (4,5)
+  |  MC/DC Coverage for Decision: 100.00%
+  |
+  ------------------
+   35|  27.5k|}
+   36|       |
+   37|       |// SR-11: SWM-10 supplies enabled. Keep it false until the full self-test
+   38|       |// (including watchdog and supply monitor) passes and the mode permits requests.
+   39|  34.8k|inline Result step(State& state, const Sample& s, bool enabled) {
+   40|  34.8k|    Result r = {};
+   41|  34.8k|    if (!state.valid()) {
+  ------------------
+  |  Branch (41:9): [True: 5.10k, False: 29.6k]
+  ------------------
+   42|  5.10k|        r.memoryFault = true;
+   43|  5.10k|        return r; // retain evidence until reinitialization
+   44|  5.10k|    }
+   45|  29.6k|    int previous = state.word & 3u;
+   46|  29.6k|    int stable = (state.word >> 2) & 31u;
+   47|  29.6k|    int streak = (state.word >> 7) & 3u;
+   48|       |
+   49|       |    // SWM-01. HWD 7.4.1, inclusive 12-bit codes.
+   50|  29.6k|    r.rangeFault = !within(s.a.accel,350,3790) || !within(s.b.accel,350,3790)
+  ------------------
+  |  Branch (50:20): [True: 784, False: 28.9k]
+  |  Branch (50:51): [True: 655, False: 28.2k]
+  ------------------
+   51|  29.6k|        || !within(s.a.gyro,260,3880) || !within(s.a.pressure,100,3990);
+  ------------------
+  |  Branch (51:12): [True: 475, False: 27.7k]
+  |  Branch (51:42): [True: 205, False: 27.5k]
+  ------------------
+  |---> MC/DC Decision Region (50:20) to (51:72)
+  |
+  |  Number of Conditions: 4
+  |     Condition C1 --> (50:20)
+  |     Condition C2 --> (50:51)
+  |     Condition C3 --> (51:12)
+  |     Condition C4 --> (51:42)
+  |
+  |  Executed MC/DC Test Vectors:
+  |
+  |     C1, C2, C3, C4    Result
+  |  1 { F,  F,  F,  F  = F      }
+  |  2 { F,  F,  F,  T  = T      }
+  |  3 { F,  F,  T,  -  = T      }
+  |  4 { F,  T,  -,  -  = T      }
+  |  5 { T,  -,  -,  -  = T      }
+  |
+  |  C1-Pair: covered: (1,5)
+  |  C2-Pair: covered: (1,4)
+  |  C3-Pair: covered: (1,3)
+  |  C4-Pair: covered: (1,2)
+  |  MC/DC Coverage for Decision: 100.00%
+  |
+  ------------------
+   52|       |
+   53|       |    // SWM-02. Normalize B's reversed axis and double sensitivity.
+   54|       |    // Remaining constants are synthetic test stimuli, not vehicle calibration.
+   55|  29.6k|    if (!r.rangeFault) {
+  ------------------
+  |  Branch (55:9): [True: 27.5k, False: 2.11k]
+  ------------------
+   56|  27.5k|        int a = s.a.accel - 2068;
+   57|  27.5k|        int b = 2068 - s.b.accel;
+   58|  27.5k|        bool impactA = a >= 200;
+   59|  27.5k|        bool impactB = b >= 400;
+   60|  27.5k|        bool pressureRise = s.a.pressure >= 3500;
+   61|  27.5k|        bool frontal = within(s.a.gyro,1868,2268);
+   62|  27.5k|        r.disagreement = !within(2*a-b,-80,80) || impactA != impactB
+  ------------------
+  |  Branch (62:26): [True: 6.64k, False: 20.9k]
+  |  Branch (62:51): [True: 1, False: 20.9k]
+  ------------------
+   63|  27.5k|            || impactA != pressureRise || (impactA && !frontal);
+  ------------------
+  |  Branch (63:16): [True: 492, False: 20.4k]
+  |  Branch (63:44): [True: 2.72k, False: 17.7k]
+  |  Branch (63:55): [True: 1, False: 2.72k]
+  ------------------
+  |---> MC/DC Decision Region (62:26) to (63:64)
+  |
+  |  Number of Conditions: 5
+  |     Condition C1 --> (62:26)
+  |     Condition C2 --> (62:51)
+  |     Condition C3 --> (63:16)
+  |     Condition C4 --> (63:44)
+  |     Condition C5 --> (63:55)
+  |
+  |  Executed MC/DC Test Vectors:
+  |
+  |     C1, C2, C3, C4, C5    Result
+  |  1 { F,  F,  F,  F,  -  = F      }
+  |  2 { F,  F,  F,  T,  F  = F      }
+  |  3 { F,  F,  F,  T,  T  = T      }
+  |  4 { F,  F,  T,  -,  -  = T      }
+  |  5 { F,  T,  -,  -,  -  = T      }
+  |  6 { T,  -,  -,  -,  -  = T      }
+  |
+  |  C1-Pair: covered: (1,6)
+  |  C2-Pair: covered: (1,5)
+  |  C3-Pair: covered: (1,4)
+  |  C4-Pair: covered: (1,3)
+  |  C5-Pair: covered: (2,3)
+  |  MC/DC Coverage for Decision: 100.00%
+  |
+  ------------------
+   64|       |        // SWM-03. Both channels must qualify on three consecutive ticks.
+   65|  27.5k|        if (qualifies(enabled, r.disagreement, impactA, impactB)) {
+  ------------------
+  |  Branch (65:13): [True: 187, False: 27.3k]
+  ------------------
+   66|    187|            if (streak < 3) ++streak;
+  ------------------
+  |  Branch (66:17): [True: 38, False: 149]
+  ------------------
+   67|  27.3k|        } else {
+   68|  27.3k|            streak = 0;
+   69|  27.3k|        }
+   70|  27.5k|    } else {
+   71|  2.11k|        streak = 0;
+   72|  2.11k|    }
+   73|       |
+   74|  29.6k|    int seat = seatCode(s.a.seat);
+   75|  29.6k|    if (seat != seatCode(s.b.seat)) seat = 0;
+  ------------------
+  |  Branch (75:9): [True: 2.52k, False: 27.1k]
+  ------------------
+   76|  29.6k|    if (!seat || seat != previous) stable = 0;
+  ------------------
+  |  Branch (76:9): [True: 2.60k, False: 27.0k]
+  |  Branch (76:18): [True: 60, False: 27.0k]
+  ------------------
+  |---> MC/DC Decision Region (76:9) to (76:34)
+  |
+  |  Number of Conditions: 2
+  |     Condition C1 --> (76:9)
+  |     Condition C2 --> (76:18)
+  |
+  |  Executed MC/DC Test Vectors:
+  |
+  |     C1, C2    Result
+  |  1 { F,  F  = F      }
+  |  2 { F,  T  = T      }
+  |  3 { T,  -  = T      }
+  |
+  |  C1-Pair: covered: (1,3)
+  |  C2-Pair: covered: (1,2)
+  |  MC/DC Coverage for Decision: 100.00%
+  |
+  ------------------
+   77|  27.0k|    else if (stable < 20) ++stable;
+  ------------------
+  |  Branch (77:14): [True: 564, False: 26.4k]
+  ------------------
+   78|       |    // Bit 9 records completion of the first debounce since reset.
+   79|  29.6k|    bool qualified = (state.word & 512u) || stable == 20;
+  ------------------
+  |  Branch (79:22): [True: 26.6k, False: 3.01k]
+  |  Branch (79:45): [True: 20, False: 2.99k]
+  ------------------
+  |---> MC/DC Decision Region (79:22) to (79:57)
+  |
+  |  Number of Conditions: 2
+  |     Condition C1 --> (79:22)
+  |     Condition C2 --> (79:45)
+  |
+  |  Executed MC/DC Test Vectors:
+  |
+  |     C1, C2    Result
+  |  1 { F,  F  = F      }
+  |  2 { F,  T  = T      }
+  |  3 { T,  -  = T      }
+  |
+  |  C1-Pair: covered: (1,3)
+  |  C2-Pair: covered: (1,2)
+  |  MC/DC Coverage for Decision: 100.00%
+  |
+  ------------------
+   80|  29.6k|    r.initialSeatPending = !qualified && seat != 0;
+  ------------------
+  |  Branch (80:28): [True: 2.99k, False: 26.7k]
+  |  Branch (80:42): [True: 470, False: 2.52k]
+  ------------------
+  |---> MC/DC Decision Region (80:28) to (80:51)
+  |
+  |  Number of Conditions: 2
+  |     Condition C1 --> (80:28)
+  |     Condition C2 --> (80:42)
+  |
+  |  Executed MC/DC Test Vectors:
+  |
+  |     C1, C2    Result
+  |  1 { F,  -  = F      }
+  |  2 { T,  F  = F      }
+  |  3 { T,  T  = T      }
+  |
+  |  C1-Pair: covered: (1,3)
+  |  C2-Pair: covered: (2,3)
+  |  MC/DC Coverage for Decision: 100.00%
+  |
+  ------------------
+   81|  29.6k|    r.seatFault = stable < 20 && !r.initialSeatPending;
+  ------------------
+  |  Branch (81:19): [True: 3.20k, False: 26.4k]
+  |  Branch (81:34): [True: 2.73k, False: 470]
+  ------------------
+  |---> MC/DC Decision Region (81:19) to (81:55)
+  |
+  |  Number of Conditions: 2
+  |     Condition C1 --> (81:19)
+  |     Condition C2 --> (81:34)
+  |
+  |  Executed MC/DC Test Vectors:
+  |
+  |     C1, C2    Result
+  |  1 { F,  -  = F      }
+  |  2 { T,  F  = F      }
+  |  3 { T,  T  = T      }
+  |
+  |  C1-Pair: covered: (1,3)
+  |  C2-Pair: covered: (2,3)
+  |  MC/DC Coverage for Decision: 100.00%
+  |
+  ------------------
+   82|  29.6k|    r.driver = streak == 3;
+   83|  29.6k|    r.passenger = r.driver && stable == 20 && seat == 2;
+  ------------------
+  |  Branch (83:19): [True: 160, False: 29.5k]
+  |  Branch (83:31): [True: 53, False: 107]
+  |  Branch (83:47): [True: 49, False: 4]
+  ------------------
+  |---> MC/DC Decision Region (83:19) to (83:56)
+  |
+  |  Number of Conditions: 3
+  |     Condition C1 --> (83:19)
+  |     Condition C2 --> (83:31)
+  |     Condition C3 --> (83:47)
+  |
+  |  Executed MC/DC Test Vectors:
+  |
+  |     C1, C2, C3    Result
+  |  1 { F,  -,  -  = F      }
+  |  2 { T,  F,  -  = F      }
+  |  3 { T,  T,  F  = F      }
+  |  4 { T,  T,  T  = T      }
+  |
+  |  C1-Pair: covered: (1,4)
+  |  C2-Pair: covered: (2,4)
+  |  C3-Pair: covered: (3,4)
+  |  MC/DC Coverage for Decision: 100.00%
+  |
+  ------------------
+   84|  29.6k|    state.word = uint32_t(seat | (stable << 2) | (streak << 7) | (qualified ? 512 : 0));
+  ------------------
+  |  Branch (84:67): [True: 26.7k, False: 2.99k]
+  ------------------
+   85|  29.6k|    state.inverse = ~state.word;
+   86|  29.6k|    return r;
+   87|  34.8k|}
+   88|       |}
+
+DueInputs.h:
+    1|       |#pragma once
+    2|       |#include <Arduino.h>
+    3|       |#include "Inputs.h"
+    4|       |
+    5|       |namespace inputs {
+    6|      1|inline void beginInputs() { analogReadResolution(12); }
+    7|       |// Call only the reader for the local Due. HWD 7.7.
+    8|      1|inline ChannelA readA() {
+    9|      1|    return {int(analogRead(A0)), int(analogRead(A1)), int(analogRead(A2)), int(analogRead(A10))};
+   10|      1|}
+   11|      1|inline ChannelB readB() {
+   12|      1|    return {int(analogRead(A0)), int(analogRead(A8))};
+   13|      1|}
+   14|       |}
+
+Role6Output.cpp:
+    1|       |#include "Role6Output.h"
+    2|       |
+    3|       |// Single-threaded lab model. Consume one synchronized pair per tick.
+    4|       |namespace {
+    5|       |inputs::State state;
+    6|       |Role6Output pending;
+    7|       |bool fresh = false;
+    8|       |}
+    9|       |
+   10|       |// Only at boot or a simulated board reset, never for fault recovery in a tick.
+   11|     17|void role6Reset() {
+   12|     17|    state = inputs::State{};
+   13|     17|    fresh = false;
+   14|     17|}
+   15|       |
+   16|       |#ifdef ROLE6_HOST_TEST
+   17|      2|void corruptStateForTest() { state.inverse ^= 1u; }
+   18|       |#endif
+   19|       |
+   20|  20.1k|void role6Submit(const inputs::Sample& pair, bool enabled, bool linkOk) {
+   21|  20.1k|    fresh = false;
+   22|  20.1k|    if (!linkOk) return;
+  ------------------
+  |  Branch (22:9): [True: 2.51k, False: 17.6k]
+  ------------------
+   23|  17.6k|    const auto r = inputs::step(state, pair, enabled);
+   24|  17.6k|    pending.fireCmd = (r.driver ? BIT_DRIVER : 0u) |
+  ------------------
+  |  Branch (24:24): [True: 31, False: 17.6k]
+  ------------------
+   25|  17.6k|                      (r.passenger ? BIT_PASSENGER : 0u);
+  ------------------
+  |  Branch (25:24): [True: 8, False: 17.6k]
+  ------------------
+   26|  17.6k|    pending.fireCmdInv = uint8_t(~pending.fireCmd);
+   27|  17.6k|    pending.seatState = (r.memoryFault || r.seatFault) ? SEAT_INVALID :
+  ------------------
+  |  Branch (27:26): [True: 5.01k, False: 12.6k]
+  |  Branch (27:43): [True: 2.52k, False: 10.1k]
+  ------------------
+  |---> MC/DC Decision Region (27:26) to (27:54)
+  |
+  |  Number of Conditions: 2
+  |     Condition C1 --> (27:26)
+  |     Condition C2 --> (27:43)
+  |
+  |  Executed MC/DC Test Vectors:
+  |
+  |     C1, C2    Result
+  |  1 { F,  F  = F      }
+  |  2 { F,  T  = T      }
+  |  3 { T,  -  = T      }
+  |
+  |  C1-Pair: covered: (1,3)
+  |  C2-Pair: covered: (1,2)
+  |  MC/DC Coverage for Decision: 100.00%
+  |
+  ------------------
+   28|  17.6k|                        (r.initialSeatPending || inputs::seatCode(pair.a.seat)==1 ? SEAT_BABY : SEAT_NONE);
+  ------------------
+  |  Branch (28:26): [True: 190, False: 9.95k]
+  |  Branch (28:50): [True: 2.48k, False: 7.47k]
+  ------------------
+  |---> MC/DC Decision Region (28:26) to (28:82)
+  |
+  |  Number of Conditions: 2
+  |     Condition C1 --> (28:26)
+  |     Condition C2 --> (28:50)
+  |
+  |  Executed MC/DC Test Vectors:
+  |
+  |     C1, C2    Result
+  |  1 { F,  F  = F      }
+  |  2 { F,  T  = T      }
+  |  3 { T,  -  = T      }
+  |
+  |  C1-Pair: covered: (1,3)
+  |  C2-Pair: covered: (1,2)
+  |  MC/DC Coverage for Decision: 100.00%
+  |
+  ------------------
+   29|  17.6k|    pending.faults6 = (r.rangeFault ? F6_SENSOR_RANGE : 0u) |
+  ------------------
+  |  Branch (29:24): [True: 3, False: 17.6k]
+  ------------------
+   30|  17.6k|                      (r.disagreement ? F6_PLAUSIBILITY : 0u) |
+  ------------------
+  |  Branch (30:24): [True: 1, False: 17.6k]
+  ------------------
+   31|  17.6k|                      (r.seatFault ? F6_SEAT_INVALID : 0u) |
+  ------------------
+  |  Branch (31:24): [True: 2.52k, False: 15.1k]
+  ------------------
+   32|  17.6k|                      (r.memoryFault ? F6_MEMORY : 0u);
+  ------------------
+  |  Branch (32:24): [True: 5.01k, False: 12.6k]
+  ------------------
+   33|  17.6k|    fresh = true;
+   34|  17.6k|}
+   35|       |
+   36|  20.1k|void role6GetOutput(Role6Output *o) {
+   37|  20.1k|    if (fresh) {
+  ------------------
+  |  Branch (37:9): [True: 17.6k, False: 2.51k]
+  ------------------
+   38|  17.6k|        *o = pending;
+   39|  17.6k|        fresh = false;
+   40|  17.6k|        return;
+   41|  17.6k|    }
+   42|       |    // Break both timers without clearing memory fault evidence.
+   43|  2.51k|    if (state.valid()) state = inputs::State{};
+  ------------------
+  |  Branch (43:9): [True: 2.51k, False: 1]
+  ------------------
+   44|  2.51k|    *o = {0, 0xff, SEAT_INVALID, uint8_t(F6_CROSSLINK | F6_SEAT_INVALID |
+   45|  2.51k|          (state.valid() ? 0u : F6_MEMORY))};
+  ------------------
+  |  Branch (45:12): [True: 2.51k, False: 1]
+  ------------------
+   46|  2.51k|}
+

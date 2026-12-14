@@ -1,0 +1,4 @@
+digraph modules {
+  node [shape=box];
+  "SWM-01 local ADC" -> "Paired channels" -> "SWM-05 state integrity" -> "SWM-01 and 02 validation" -> "SWM-03 and 04 requests" -> "Role 7 interface";
+}
