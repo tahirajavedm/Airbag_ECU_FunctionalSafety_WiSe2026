@@ -6,7 +6,7 @@
 
 **Owner:** Chris Rohan Yeeda
 
-**Status:** Draft v0.6, aligned to SRS/SCD/SWA/VVP v0.3 (2026-12-14)
+**Status:** Draft v0.7, aligned to SRS/SCD/SWA/VVP v0.3 and the role 7 CAN ID proposal (2026-12-14). All deliverables covered.
 
 **Rules**
 - Use the common Word template (folder 01_management/template).
