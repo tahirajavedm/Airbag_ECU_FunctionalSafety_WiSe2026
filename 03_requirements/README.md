@@ -2,11 +2,12 @@
 
 **Deliverables:** Safety requirements specification, safety concept, safe states, V&V plan, top-level software architecture with interfaces between 6 and 7
 
-**Dependencies:** Waits for: 2. Software architecture waits for the hardware block diagram from 4.
+**Dependencies:** Done: Waits for: 2. Software architecture waits for the hardware block diagram from 4.
 
 **Owner:** Vibha Hande
 
 **Status:** In progress
+ SRS, SCD, VVP, SWA v0.3 uploaded 2026-12-14. Review in #10
  SRS and SCD v0.2 uploaded 2026-12-11. VVP and SWA drafts, final 13 Dec.
  
 **Rules**
