@@ -12,7 +12,7 @@ Airbag Electronic Control Unit (ECU). Safety analysis, requirements, architectur
 | 2 | Hazard analysis | | |
 | 3 | Requirements, V&V plan, top-level software architecture |Vibha Hande | vibha-hande |
 | 4 | Hardware and realization | | |
-| 5 | Calculations and architecture verification | | |
+| 5 | Calculations and architecture verification | Apeksha Motade | apeksham1810 |
 | 6 | Software: inputs and logic | | |
 | 7 | Software: outputs, CAN and modes |Sakshi Chatane | Sakshi-Chatane|
 | 8 | Testing | | |
