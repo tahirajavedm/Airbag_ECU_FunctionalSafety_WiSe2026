@@ -17,6 +17,7 @@ cp results/module_test_report.md results/module_test_report_target.md
 
 g++ -std=c++11 -O0 -g --coverage -Wall -Wextra -I$SRC -DAFS_LAB_DEMO=1 -o build_demo/t test_out.cpp $FILES
 ./build_demo/t | tee results/module_test_console.txt | tail -1
+cat coverage_gaps.md >> results/module_test_report.md
 
 G="gcovr --exclude-throw-branches --exclude-unreachable-branches --root .. --filter $SRC/.*\.(cpp|h)"
 $G --txt-metric line   --txt results/coverage_lines.txt    build_demo

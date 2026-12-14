@@ -25,7 +25,8 @@ public:
     bool    crashFrameBlocked() const;
     bool    lampRequest() const       { return (own() | role6()) != 0u; }
     bool    integrityOk() const       { return m_own.ok() && m_f6.ok(); }
-    void    testCorrupt()             { m_f6.inv ^= 0x10u; }   /* test hook */
+    void    testCorrupt()             { m_f6.inv ^= 0x10u; }   /* test hooks */
+    void    testCorruptOwn()          { m_own.inv ^= 0x01u; }
 
 private:
     SafeU8 m_own;

@@ -31,6 +31,18 @@ void OutApp::init(AfsHal *hal, uint8_t channel)
     m_psgSuppressed = true;
     m_hsTested[AB_DRIVER]    = false;
     m_hsTested[AB_PASSENGER] = false;
+    m_supplyTested  = false;
+    m_wdTestStart   = now;
+    /* Watchdog test result from the previous start (SR-11, SWR-07). */
+    if (hal->readMarker() == AFS_WDTEST_MARK) {
+        hal->writeMarker(0u);
+        m_wdTest = WDT_DONE;
+        if (hal->resetCause() != RST_EXTERNAL) {
+            m_faults.addOwn(FLT_SELFTEST);  /* reset came from elsewhere */
+        }
+    } else {
+        m_wdTest = WDT_PENDING;             /* cold start: test to do     */
+    }
     m_statusAlive   = 0u;
     m_crashAlive    = 0u;
     m_lastStatusMs  = now;
@@ -114,12 +126,56 @@ void OutApp::step(const Role6Output &in)
 
 /* Channel B only: HS alone for < 100 us, read back, off (HWD 7.6).
  * Expect HS_ONLY: HS closes and LS (channel A) is open. */
+/* TPS3430 test: stop the service. WDO must reset the controller within
+ * 12.65 ms; the marker tells the next start that the test was running. */
+void OutApp::watchdogTest(uint32_t now)
+{
+    uint32_t t = m_modes.timeInMode(now);
+    if ((m_wdTest == WDT_PENDING) && (t >= AFS_WDTEST_AT_MS)) {
+        m_hal->writeMarker(AFS_WDTEST_MARK);
+        m_wd.setTestPause(true);
+        m_wdTest      = WDT_ACTIVE;
+        m_wdTestStart = now;
+    } else if ((m_wdTest == WDT_ACTIVE) && ((now - m_wdTestStart) > AFS_WDTEST_MAX_MS)) {
+        /* Still running: the watchdog did not reset the controller. */
+        m_hal->writeMarker(0u);
+        m_wd.setTestPause(false);
+        m_wdTest = WDT_DONE;
+        m_faults.addOwn(FLT_SELFTEST);
+    } else {
+        /* waiting for the test time or for the reset */
+    }
+}
+
+/* Supply chain (HR-07): LM4040 reference checks the 3.3 V ADC reference,
+ * 5 V and firing supply in range. Runs after the watchdog test. */
+void OutApp::supplyTest()
+{
+    uint16_t ref = m_hal->adcRef();
+    uint16_t s5  = m_hal->adcSupply5V();
+    uint16_t sf  = m_hal->adcFiringSupply();
+    bool ok = (ref >= REF_CODE_MIN) && (ref <= REF_CODE_MAX) &&
+              (s5 >= SUP5V_CODE_MIN) && (s5 <= SUP5V_CODE_MAX) &&
+              (sf >= FIRE_CODE_MIN) && (sf <= FIRE_CODE_MAX);
+    m_supplyTested = true;
+    if (!ok) {
+        m_faults.addOwn(FLT_SELFTEST);
+    }
+}
+
 void OutApp::startupTests(uint32_t now)
 {
+    watchdogTest(now);
+    if (m_wdTest != WDT_DONE) {
+        return;                              /* nothing else during the test */
+    }
+    uint32_t t = m_modes.timeInMode(now);
+    if (!m_supplyTested && (t >= AFS_SUPPLY_TEST_AT_MS)) {
+        supplyTest();
+    }
     if (m_ch != CH_B) {
         return;
     }
-    uint32_t t = m_modes.timeInMode(now);
     for (uint8_t ab = 0u; ab < AB_COUNT; ab++) {
         if (!m_hsTested[ab] && (t >= (AFS_HS_TEST_AT_MS + 10u * ab))) {
             m_out.setAirbag(ab, true);
@@ -150,6 +206,7 @@ bool OutApp::runModeLogic(uint8_t cmd, uint32_t now)
         if (m_faults.firingInhibited()) {
             m_modes.request(MODE_FAULT, now);
         } else if ((m_modes.timeInMode(now) >= AFS_STARTUP_MS) &&
+                   (m_wdTest == WDT_DONE) && m_supplyTested &&
                    ((m_ch == CH_A) || (m_hsTested[AB_DRIVER] && m_hsTested[AB_PASSENGER]))) {
             m_modes.request(MODE_ARMED, now);
         }

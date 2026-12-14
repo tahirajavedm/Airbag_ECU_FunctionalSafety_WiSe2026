@@ -15,6 +15,7 @@ void WatchdogHandler::init(AfsHal *hal, uint32_t now)
     m_cycles      = 0u;
     m_lastService = now;
     m_fault       = false;
+    m_pause       = false;
 }
 
 void WatchdogHandler::beginCycle(uint32_t now)
@@ -47,7 +48,9 @@ bool WatchdogHandler::endCycle(uint32_t now)
     m_cycles++;
     if ((m_cycles >= AFS_WD_SERVICE_CYCLES) &&
         ((now - m_lastService) >= AFS_WD_MIN_GAP_MS)) {
-        m_hal->pulseWdi();                      /* external TPS3430 */
+        if (!m_pause) {
+            m_hal->pulseWdi();                  /* external TPS3430 */
+        }
         m_hal->kickInternalWdt();               /* second layer     */
         m_lastService = now;
         m_cycles      = 0u;

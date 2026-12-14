@@ -6,7 +6,7 @@
 
 **Owner:** Sakshi Chatane
 
-**Status:** v0.3 in review (reviewer: role 6, Shivani)
+**Status:** v0.5 in review (reviewer: role 6, Shivani)
 
 **Rules**
 - Use the common Word template (folder 01_management/template).
@@ -16,14 +16,15 @@
 ## Content
 | Path | Content |
 |---|---|
-| `docs/SWD-OUT_Airbag_ECU_v0.3.docx` | Module design SWM-06 to SWM-11, CAN frames, trace, module test results |
+| `docs/SWD-OUT_Airbag_ECU_v0.5.docx` | Module design SWM-06 to SWM-11, CAN frames, trace, module test results |
 | `docs/Role7_trace_rows.xlsx` | Rows for the trace matrix and the document list (role 1 copies them in) |
 | `docs/fig/` | Figures (Graphviz `.dot` source and `.png`) |
 | `firmware/AirbagECU_Out/` | Arduino Due code. Same code on both boards |
-| `tests/test_out.cpp` | Module tests MT-07-01 to MT-07-42 (part of TC-22, TC-25) |
+| `tests/test_out.cpp` | Module tests MT-07-01 to MT-07-50 (part of TC-22, TC-25) |
 | `tests/fake_hal.h` | PC model of the 2oo2 output stage (HWD 7.6) with fault injection |
 | `tests/run_tests.sh` | Builds and runs the tests (lab and target build), measures coverage |
-| `tests/results/` | Test reports (lab and target build), coverage summary. Detailed html coverage: run `run_tests.sh` |
+| `tests/coverage_gaps.md` | Written reason for each branch not covered (VVP 7.3) |
+| `tests/results/` | Test reports (lab and target build, with coverage gap reasons), coverage summary. Detailed html coverage: run `run_tests.sh` |
 
 ## Modules
 | ID | File | Function |
@@ -45,7 +46,7 @@
 pip install gcovr
 ./tests/run_tests.sh
 ```
-Result SW 0x03: 42 of 42 passed (lab and target build). Statement coverage 100 %, branch coverage 95.2 %.
+Result SW 0x04: 50 of 50 passed (lab and target build). Statement coverage 100 %, branch coverage 98.4 % (6 defensive branches, reasons in `tests/coverage_gaps.md`).
 
 ## Interface to Role 6
 Role 6 implements `void role6GetOutput(Role6Output *o)` (struct in `afs_types.h`): `fireCmd`, `fireCmdInv` (= ~fireCmd), `seatState` (0 none, 1 baby seat, 2 invalid), `faults6` (bit0 range, bit1 plausibility, bit2 seat invalid, bit3 memory, bit4 cross link).
@@ -62,4 +63,10 @@ One ID per channel: two nodes sending the same ID with different data collide on
 **A-08 (main ECU rule, SRS v0.4; A-05 in HWD 7.16):** a crash event is valid only if 0x050 and 0x051 are both valid (CRC, alive counter, channel bit), both report a fired airbag and arrive within 20 ms of each other. Check function: `a05CrashEvent()` in `can_comm.cpp` (for the PC main ECU of role 8).
 
 ## Watchdog start-up (HWD v0.7 7.8)
-`setup()` serves WDI first (first falling edge within 9.35 ms after the reset delay). Then every 5 ms, also during the 3 s start-up.
+`setup()` serves WDI first (first falling edge within 9.35 ms after the reset delay). Then every 5 ms, also during the start-up.
+
+## Power-on self-test (SR-11 v0.5)
+1. Watchdog test (cold start): marker in backup register GPBR[0], stop serving the TPS3430. It must reset the controller within 12.65 ms. Next start: marker + reset cause "external" = passed.
+2. Supply test: LM4040 reference, 5 V and firing supply by ADC.
+3. Lamp test, output read-back, HS test (channel B).
+4. ARMED after 2.5 s. Power-on to armed: 2.95 s worst case (SRS 7.7: 3 s).

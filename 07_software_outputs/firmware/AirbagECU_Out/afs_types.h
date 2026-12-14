@@ -76,6 +76,12 @@ struct SafeU8 {
 
 /* ---- Hardware abstraction layer ----------------------------------------
  * Arduino Due: AirbagECU_Out.ino     PC tests: tests/fake_hal.h          */
+/* Reset cause after start (SAM3X RSTC_SR.RSTTYP) */
+#define RST_POWER_ON   0u   /* general / backup reset                     */
+#define RST_EXTERNAL   1u   /* NRST pin low: TPS3430 WDO or TPS3809       */
+#define RST_INT_WDT    2u   /* SAM3X internal watchdog                    */
+#define RST_SOFTWARE   3u   /* software reset (e.g. after upload)         */
+
 class AfsHal {
 public:
     virtual ~AfsHal() {}
@@ -90,6 +96,12 @@ public:
     virtual uint16_t adcRbLamp() = 0;
     virtual bool     canSend(uint32_t id, const uint8_t *data, uint8_t len) = 0;
     virtual bool     canReceive(uint32_t *id, uint8_t *data, uint8_t *len) = 0;
+    virtual uint8_t  resetCause() = 0;                       /* RST_xxx     */
+    virtual uint32_t readMarker() = 0;                       /* backup reg. */
+    virtual void     writeMarker(uint32_t v) = 0;
+    virtual uint16_t adcRef() = 0;                           /* LM4040      */
+    virtual uint16_t adcSupply5V() = 0;
+    virtual uint16_t adcFiringSupply() = 0;
 };
 
 #endif

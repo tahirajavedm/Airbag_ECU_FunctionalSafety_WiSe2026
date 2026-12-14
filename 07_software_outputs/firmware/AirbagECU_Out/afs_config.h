@@ -2,24 +2,46 @@
  * Airbag ECU - Role 7 (SWD-OUT): outputs, CAN and operating modes
  * File   : afs_config.h
  * Purpose: All fixed values in one place.
- * Sources: SRS v0.3 7.5/7.7, SWA v0.3 7.2, HWD v0.7 7.6-7.9
+ * Sources: SRS v0.5 7.5/7.7, SWA v0.5 7.2, SCD v0.6, HWD v0.7 7.6-7.9
  * ========================================================================== */
 #ifndef AFS_CONFIG_H
 #define AFS_CONFIG_H
 
 #include <stdint.h>
 
-#define AFS_SW_VERSION            0x03u
+#define AFS_SW_VERSION            0x04u
 
 /* ---- Timing (SRS 7.7, SWR-01) ------------------------------------------ */
 #define AFS_CYCLE_MS              1u      /* cyclic loop, SWR-01                 */
 #define AFS_CYCLE_MAX_MS          3u      /* longer cycle = program flow fault   */
-#define AFS_STARTUP_MS            3000u   /* start-up incl. lamp test [proposal] */
+#define AFS_STARTUP_MS            2500u   /* after the WD test reset. Power-on to
+                                          * armed: 200 + 10 + 12.65 + 230 + 2500
+                                          * = 2.95 s <= 3 s (SRS 7.7)           */
 #define AFS_LAMP_DEBOUNCE         3u      /* cycles, lamp read-back              */
 
 /* ---- Power-on output test, channel B only (HWD 7.6, SWR-07) ----------- */
 #define AFS_HS_TEST_AT_MS         20u     /* driver HS test; passenger +10 ms    */
 #define AFS_HS_TEST_US            50u     /* HS alone, < 100 us (HWD 7.6)        */
+
+/* ---- Watchdog test at power-on (SR-11 v0.5, SWR-07, DM-05) -------------
+ * Cold start: stop serving the TPS3430 on purpose. Its WDO must reset the
+ * controller within 12.65 ms. A marker in a backup register survives the
+ * reset. Next start: marker + external reset = test passed.              */
+#define AFS_WDTEST_AT_MS          10u     /* start of the test in STARTUP        */
+#define AFS_WDTEST_MAX_MS         20u     /* no reset after 20 ms = TPS3430 fail */
+#define AFS_WDTEST_MARK           0x57445445uL  /* "WDTE"                        */
+
+/* ---- Supply test at power-on (SR-11 v0.5, HR-07, HWD 7.7/7.8) ----------
+ * ADC codes, 12 bit, reference = 3.3 V supply.
+ * LM4040 2.048 V: code 2541 at 3.30 V. Window 2400..2700 = 3.11..3.49 V.
+ * 5 V and firing supply via 10k/10k: 5.0 V = code 3102.                 */
+#define AFS_SUPPLY_TEST_AT_MS     40u
+#define REF_CODE_MIN              2400u
+#define REF_CODE_MAX              2700u
+#define SUP5V_CODE_MIN            2792u   /* 4.5 V */
+#define SUP5V_CODE_MAX            3413u   /* 5.5 V */
+#define FIRE_CODE_MIN             2482u   /* 4.0 V (diode drop, reserve)  */
+#define FIRE_CODE_MAX             3413u   /* 5.5 V */
 
 /* ---- Firing (SR-07, SWR-04) -------------------------------------------- */
 #define AFS_FIRE_CONFIRM_CYCLES   2u      /* same command in 2 cycles            */

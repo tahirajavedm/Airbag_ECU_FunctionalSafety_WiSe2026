@@ -15,6 +15,10 @@
 #include "watchdog_handler.h"
 #include "can_comm.h"
 
+#define WDT_PENDING  0u
+#define WDT_ACTIVE   1u
+#define WDT_DONE     2u
+
 class OutApp {
 public:
     void    init(AfsHal *hal, uint8_t channel);
@@ -27,13 +31,17 @@ public:
     bool    lampOn() const        { return m_out.lampCmd(); }
     uint8_t firedMask() const     { return m_fired.get(); }
     uint8_t channel() const       { return m_ch; }
+    uint8_t wdTestState() const   { return m_wdTest; }
     ModeManager     &modes()      { return m_modes; }      /* test hooks */
     FaultManager    &faults()     { return m_faults; }
     WatchdogHandler &watchdog()   { return m_wd; }
+    void    testCorruptFired()    { m_fired.inv ^= 0x01u; }
 
 private:
     bool    runModeLogic(uint8_t cmd, uint32_t now);
     void    startupTests(uint32_t now);
+    void    watchdogTest(uint32_t now);
+    void    supplyTest();
     void    runCan(uint8_t seat, uint32_t now, bool event);
 
     AfsHal         *m_hal;
@@ -50,6 +58,9 @@ private:
     uint8_t         m_confirmCnt;
     bool            m_psgSuppressed;
     bool            m_hsTested[AB_COUNT];
+    uint8_t         m_wdTest;          /* WDT_PENDING / WDT_ACTIVE / WDT_DONE */
+    uint32_t        m_wdTestStart;
+    bool            m_supplyTested;
     uint8_t         m_statusAlive;
     uint8_t         m_crashAlive;
     uint32_t        m_lastStatusMs;

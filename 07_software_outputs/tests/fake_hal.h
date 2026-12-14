@@ -31,6 +31,7 @@ struct Circuit {
     int  ovHs[AB_COUNT]    = {-1, -1};      /* ADC override, -1 none */
     int  ovLs[AB_COUNT]    = {-1, -1};
     bool lampBroken = false;
+    int  ovLamp = -1;                       /* lamp node ADC override */
     long firedAt[AB_COUNT] = {-1, -1};
     long firedMs[AB_COUNT] = {0, 0};        /* total ms with current flowing */
 
@@ -46,6 +47,7 @@ struct Circuit {
         return lsEff(ab) ? CODE_LS_LOW : 0u;            /* "LS only" looks like off */
     }
     uint16_t lampNode() const {
+        if (ovLamp >= 0) return (uint16_t)ovLamp;
         return (!lampBroken && (lampA || lampB)) ? CODE_LAMP_ON : CODE_LAMP_OFF;
     }
     void sample(uint32_t t) {
@@ -66,6 +68,11 @@ public:
     std::vector<uint32_t> wdiTimes;
     std::vector<CanMsg>   tx;
     std::deque<CanMsg>    rx;
+    /* Start after a passed watchdog test (marker set, external reset).
+     * Cold start: cause = RST_POWER_ON, marker = 0. */
+    uint8_t   cause  = RST_EXTERNAL;
+    uint32_t  marker = AFS_WDTEST_MARK;
+    uint16_t  ref = 2541, sup5 = 3102, supFire = 2950;
     bool      mainEcuAuto = true;
     uint8_t   mainAlive = 0;
     uint32_t  lastMain = 0;
@@ -92,6 +99,13 @@ public:
         CanMsg m = rx.front(); rx.pop_front();
         *id = m.id; *len = m.len; std::memcpy(d, m.d, 8); return true;
     }
+
+    uint8_t  resetCause() override { return cause; }
+    uint32_t readMarker() override { return marker; }
+    void     writeMarker(uint32_t v) override { marker = v; }
+    uint16_t adcRef() override { return ref; }
+    uint16_t adcSupply5V() override { return sup5; }
+    uint16_t adcFiringSupply() override { return supFire; }
 
     /* main ECU message 0x100: B0 alive, B1 CRC */
     void pushMain(uint8_t alive, bool badCrc = false, uint8_t len = 2, uint32_t id = AFS_CAN_ID_MAIN_ECU) {

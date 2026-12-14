@@ -1,12 +1,12 @@
 # Role 7 module test report (TC-25, TC-22)
 
-Software version 0x03, fire pulse 5 ms. PC, g++, FakeHal circuit model.  
-Result: **42 of 42 passed**
+Software version 0x04, fire pulse 5 ms. PC, g++, FakeHal circuit model.  
+Result: **50 of 50 passed**
 
 | ID | SR | Test | Result |
 |---|---|---|---|
 | MT-07-01 | SR-11 | Power-up: STARTUP, own switches off, lamp on | PASS |
-| MT-07-02 | SR-11 | Channel A: ARMED after 3000 ms start-up, lamp off | PASS |
+| MT-07-02 | SR-11 | Channel A: ARMED after 2500 ms start-up, lamp off | PASS |
 | MT-07-03 | SR-18 | Transition table: 16 mode pairs as SWA 7.5 | PASS |
 | MT-07-04 | SR-18 | FAULT latched; CRASH leaves only to FAULT | PASS |
 | MT-07-05 | SR-11 | Channel B: HS test of both airbags (50 us) passes, then ARMED | PASS |
@@ -47,3 +47,11 @@ Result: **42 of 42 passed**
 | MT-07-40 | SR-03 | Output driver: empty firing mask switches nothing | PASS |
 | MT-07-41 | SR-19 | Watchdog served every 5 ms also in STARTUP (HS test included) | PASS |
 | MT-07-42 | SR-15 | A-05: crash event only if 0x050 and 0x051 agree within 20 ms | PASS |
+| MT-07-43 | SR-11 | Cold start: watchdog test sets marker and stops WDI service | PASS |
+| MT-07-44 | SR-11 | Start after watchdog reset (marker + external reset): passed | PASS |
+| MT-07-45 | SR-11 | No reset within 20 ms -> watchdog test failed, FAULT, service again | PASS |
+| MT-07-46 | SR-11 | Marker set but reset from internal WDT / power-on -> test failed | PASS |
+| MT-07-47 | SR-11 | Supply test: LM4040 reference, 5 V, firing supply at window limits | PASS |
+| MT-07-48 | SR-11 | 2 boards, cold start: both run the test, then pass after reset | PASS |
+| MT-07-49 | SR-20, SR-10 | Robustness: other corrupt copies, long faults, counter limits | PASS |
+| MT-07-50 | SR-01, SR-10 | 2 boards: channel B decides first, channel A follows in 3 ms | PASS |

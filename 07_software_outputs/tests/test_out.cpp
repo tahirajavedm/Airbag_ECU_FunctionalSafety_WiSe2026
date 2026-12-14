@@ -44,7 +44,10 @@ struct Fx {
     uint32_t t = 1000;
     FakeHal  hal;
     OutApp   app;
-    explicit Fx(uint8_t ch = CH_A) : hal(&c, ch, &t) { app.init(&hal, ch); }
+    explicit Fx(uint8_t ch = CH_A, bool cold = false) : hal(&c, ch, &t) {
+        if (cold) { hal.cause = RST_POWER_ON; hal.marker = 0u; }
+        app.init(&hal, ch);
+    }
     void run(int n, Role6Output o = r6()) {
         for (int i = 0; i < n; i++) { t++; hal.autoMain(); app.step(o); c.sample(t); }
     }
@@ -83,7 +86,7 @@ int main()
         f.run(10);
         CHECK(f.app.mode() == MODE_STARTUP && !f.ownOn() && f.c.lampA);
     });
-    MT("MT-07-02", "SR-11", "Channel A: ARMED after 3000 ms start-up, lamp off", [] {
+    MT("MT-07-02", "SR-11", "Channel A: ARMED after 2500 ms start-up, lamp off", [] {
         Fx f;
         f.run((int)AFS_STARTUP_MS - 1);
         CHECK(f.app.mode() == MODE_STARTUP);
@@ -536,6 +539,117 @@ int main()
         CrashData c0 = {CH_B, 0, 1, 0, 0}; canPackCrash(c0, 0, bad);
         CHECK(!a05CrashEvent(a, 100, bad, 100));     /* B reports no firing */
         CHECK(!a05CrashEvent(bad, 100, b, 100));
+    });
+
+    /* ===== SR-11 v0.5: watchdog and supply test at power-on ============= */
+    MT("MT-07-43", "SR-11", "Cold start: watchdog test sets marker and stops WDI service", [] {
+        Fx f(CH_A, true);
+        CHECK(f.app.wdTestState() == WDT_PENDING);
+        f.run((int)AFS_WDTEST_AT_MS - 1);
+        CHECK(f.hal.marker == 0u);
+        f.run(1);
+        CHECK(f.hal.marker == AFS_WDTEST_MARK && f.app.wdTestState() == WDT_ACTIVE);
+        size_t n = f.hal.wdiTimes.size();
+        uint32_t k = f.hal.intKicks;
+        f.run((int)AFS_WDTEST_MAX_MS);
+        CHECK(f.hal.wdiTimes.size() == n);            /* TPS3430 not served */
+        CHECK(f.hal.intKicks > k);                    /* internal WDT still served */
+        CHECK(f.app.ownFaults() == 0 && !f.ownOn() && f.c.lampA);
+    });
+    MT("MT-07-44", "SR-11", "Start after watchdog reset (marker + external reset): passed", [] {
+        Fx f(CH_A);
+        CHECK(f.app.wdTestState() == WDT_DONE && f.hal.marker == 0u);
+        f.toArmed();
+        CHECK(f.app.mode() == MODE_ARMED && f.app.ownFaults() == 0);
+    });
+    MT("MT-07-45", "SR-11", "No reset within 20 ms -> watchdog test failed, FAULT, service again", [] {
+        Fx f(CH_B, true);
+        f.run((int)(AFS_WDTEST_AT_MS + AFS_WDTEST_MAX_MS) + 1);
+        CHECK(f.app.ownFaults() & FLT_SELFTEST);
+        CHECK(f.hal.marker == 0u);
+        size_t n = f.hal.wdiTimes.size();
+        f.run(1);
+        CHECK(f.app.mode() == MODE_FAULT);
+        f.run(20);
+        CHECK(f.hal.wdiTimes.size() > n);             /* service resumed */
+        CHECK(!f.ownOn() && f.c.lampB);
+    });
+    MT("MT-07-46", "SR-11", "Marker set but reset from internal WDT / power-on -> test failed", [] {
+        for (uint8_t cause : {RST_INT_WDT, RST_POWER_ON, RST_SOFTWARE}) {
+            Fx f(CH_A); f.hal.cause = cause; f.hal.marker = AFS_WDTEST_MARK;
+            f.app.init(&f.hal, CH_A);
+            CHECK(f.app.ownFaults() & FLT_SELFTEST);
+            CHECK(f.hal.marker == 0u);
+            f.toArmed();
+            CHECK(f.app.mode() == MODE_FAULT);
+        }
+    });
+    MT("MT-07-47", "SR-11", "Supply test: LM4040 reference, 5 V, firing supply at window limits", [] {
+        struct { uint16_t r, s, fs; bool ok; } tab[] = {
+            {2541, 3102, 2950, true}, {REF_CODE_MIN, SUP5V_CODE_MIN, FIRE_CODE_MIN, true},
+            {REF_CODE_MAX, SUP5V_CODE_MAX, FIRE_CODE_MAX, true},
+            {REF_CODE_MIN - 1, 3102, 2950, false}, {REF_CODE_MAX + 1, 3102, 2950, false},
+            {2541, SUP5V_CODE_MIN - 1, 2950, false}, {2541, SUP5V_CODE_MAX + 1, 2950, false},
+            {2541, 3102, FIRE_CODE_MIN - 1, false}, {2541, 3102, FIRE_CODE_MAX + 1, false} };
+        for (auto &r : tab) {
+            Fx f; f.hal.ref = r.r; f.hal.sup5 = r.s; f.hal.supFire = r.fs;
+            f.run((int)AFS_SUPPLY_TEST_AT_MS + 1);
+            CHECK(((f.app.ownFaults() & FLT_SELFTEST) == 0) == r.ok);
+            f.toArmed();
+            CHECK((f.app.mode() == MODE_ARMED) == r.ok);
+        }
+    });
+    MT("MT-07-48", "SR-11", "2 boards, cold start: both run the test, then pass after reset", [] {
+        Dual d;
+        d.ha.cause = d.hb.cause = RST_POWER_ON; d.ha.marker = d.hb.marker = 0u;
+        d.a.init(&d.ha, CH_A); d.b.init(&d.hb, CH_B);
+        d.run((int)AFS_WDTEST_AT_MS + 2);
+        CHECK(d.ha.marker == AFS_WDTEST_MARK && d.hb.marker == AFS_WDTEST_MARK);
+        /* the TPS3430 resets both controllers: simulate the next start */
+        d.ha.cause = d.hb.cause = RST_EXTERNAL;
+        d.a.init(&d.ha, CH_A); d.b.init(&d.hb, CH_B);
+        d.run((int)AFS_STARTUP_MS + 2);
+        CHECK(d.a.mode() == MODE_ARMED && d.b.mode() == MODE_ARMED);
+        CHECK(d.a.ownFaults() == 0 && d.b.ownFaults() == 0);
+    });
+
+    MT("MT-07-49", "SR-20, SR-10", "Robustness: other corrupt copies, long faults, counter limits", [] {
+        Fx a; a.toArmed(); a.app.modes().testCorruptEntry(true);  a.run(1);
+        CHECK((a.app.ownFaults() & FLT_MEMORY) && a.app.mode() == MODE_FAULT);
+        Fx b; b.toArmed(); b.app.modes().testCorruptEntry(false); b.run(1);
+        CHECK(b.app.ownFaults() & FLT_MEMORY);
+        Fx c; c.toArmed(); c.app.faults().testCorruptOwn();        c.run(1);
+        CHECK(c.app.ownFaults() & FLT_MEMORY);
+        Fx d; d.toArmed(); d.app.testCorruptFired();               d.run(1, r6(BIT_BOTH));
+        CHECK((d.app.ownFaults() & FLT_MEMORY) && !d.ownOn());
+        /* faults that last > 255 cycles: counters stop at 255, state stays safe */
+        Fx e; e.toArmed(); e.run(300, r6bad(BIT_BOTH));
+        CHECK(e.app.mode() == MODE_FAULT && !e.ownOn());
+        Fx g; g.toArmed(); g.c.ovHs[0] = 1500; g.c.lampBroken = true; g.run(300);
+        CHECK(g.app.mode() == MODE_FAULT && (g.app.ownFaults() & FLT_LAMP));
+        Fx h; h.toArmed(); h.hal.mainEcuAuto = false;
+        for (int i = 0; i < 300; i++) { h.hal.pushMain(0, true); h.run(1); }
+        CHECK(h.app.ownFaults() & FLT_CAN_RX);
+        /* lamp commanded off, node between the bands (line fault) */
+        Fx l; l.toArmed(); l.c.ovLamp = 1000; l.run(3);
+        CHECK(l.app.ownFaults() & FLT_LAMP);
+        /* A-08 check: frame A with bad CRC, frame A without firing */
+        uint8_t fa[8], fb[8];
+        CrashData ca = {CH_A, BIT_DRIVER, 0, 0, 0}, cb = {CH_B, BIT_DRIVER, 0, 0, 0}, cz = {CH_A, 0, 0, 0, 0};
+        canPackCrash(ca, 0, fa); canPackCrash(cb, 0, fb);
+        fa[2] ^= 1;  CHECK(!a05CrashEvent(fa, 0, fb, 0));
+        canPackCrash(cz, 0, fa); CHECK(!a05CrashEvent(fa, 0, fb, 0));
+    });
+    MT("MT-07-50", "SR-01, SR-10", "2 boards: channel B decides first, channel A follows in 3 ms", [] {
+        Dual d;
+        d.run((int)AFS_STARTUP_MS + 2);
+        d.run(2, r6(), r6(BIT_DRIVER));               /* B fires first: HS only */
+        CHECK(d.c.hs[0] && !d.c.fired(0));
+        d.run(1, r6(BIT_DRIVER), r6());
+        d.run(1, r6(BIT_DRIVER), r6());
+        CHECK(d.c.fired(0));
+        d.run((int)AFS_FIRE_PULSE_MS + 5);
+        CHECK(d.a.ownFaults() == 0 && d.b.ownFaults() == 0);
     });
 
     /* ---- Summary and report files -------------------------------------- */

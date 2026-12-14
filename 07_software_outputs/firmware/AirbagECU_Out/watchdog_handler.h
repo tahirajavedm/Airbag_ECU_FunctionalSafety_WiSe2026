@@ -26,6 +26,9 @@ public:
     void reach(uint8_t checkpoint);
     bool endCycle(uint32_t now);           /* true = watchdog serviced */
     bool faulty() const { return m_fault; }
+    /* Power-on watchdog test: stop serving the external watchdog on
+     * purpose. The internal WDT is still served. */
+    void setTestPause(bool p) { m_pause = p; }
 
 private:
     AfsHal  *m_hal;
@@ -36,6 +39,7 @@ private:
     uint8_t  m_cycles;
     uint32_t m_lastService;
     bool     m_fault;
+    bool     m_pause;
 };
 
 #endif

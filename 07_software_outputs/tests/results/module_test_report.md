@@ -1,12 +1,12 @@
 # Role 7 module test report (TC-25, TC-22)
 
-Software version 0x03, fire pulse 1000 ms. PC, g++, FakeHal circuit model.  
-Result: **42 of 42 passed**
+Software version 0x04, fire pulse 1000 ms. PC, g++, FakeHal circuit model.  
+Result: **50 of 50 passed**
 
 | ID | SR | Test | Result |
 |---|---|---|---|
 | MT-07-01 | SR-11 | Power-up: STARTUP, own switches off, lamp on | PASS |
-| MT-07-02 | SR-11 | Channel A: ARMED after 3000 ms start-up, lamp off | PASS |
+| MT-07-02 | SR-11 | Channel A: ARMED after 2500 ms start-up, lamp off | PASS |
 | MT-07-03 | SR-18 | Transition table: 16 mode pairs as SWA 7.5 | PASS |
 | MT-07-04 | SR-18 | FAULT latched; CRASH leaves only to FAULT | PASS |
 | MT-07-05 | SR-11 | Channel B: HS test of both airbags (50 us) passes, then ARMED | PASS |
@@ -47,3 +47,22 @@ Result: **42 of 42 passed**
 | MT-07-40 | SR-03 | Output driver: empty firing mask switches nothing | PASS |
 | MT-07-41 | SR-19 | Watchdog served every 5 ms also in STARTUP (HS test included) | PASS |
 | MT-07-42 | SR-15 | A-05: crash event only if 0x050 and 0x051 agree within 20 ms | PASS |
+| MT-07-43 | SR-11 | Cold start: watchdog test sets marker and stops WDI service | PASS |
+| MT-07-44 | SR-11 | Start after watchdog reset (marker + external reset): passed | PASS |
+| MT-07-45 | SR-11 | No reset within 20 ms -> watchdog test failed, FAULT, service again | PASS |
+| MT-07-46 | SR-11 | Marker set but reset from internal WDT / power-on -> test failed | PASS |
+| MT-07-47 | SR-11 | Supply test: LM4040 reference, 5 V, firing supply at window limits | PASS |
+| MT-07-48 | SR-11 | 2 boards, cold start: both run the test, then pass after reset | PASS |
+| MT-07-49 | SR-20, SR-10 | Robustness: other corrupt copies, long faults, counter limits | PASS |
+| MT-07-50 | SR-01, SR-10 | 2 boards: channel B decides first, channel A follows in 3 ms | PASS |
+
+## Coverage gaps and reasons (VVP v0.6 7.3)
+
+Target: 100 % statement and 100 % branch coverage of the safety-related code. Statement coverage is 100 %. The branches below are not reached. Each one is a defensive guard that the design makes unreachable with the current constants. They stay in the code as defence in depth.
+
+| File, line | Condition (branch not taken) | Reason |
+|---|---|---|
+| out_app.cpp, STARTUP to ARMED condition (2 branches) | `m_wdTest == WDT_DONE` or `m_supplyTested` still false at 2500 ms | The watchdog test ends after at most 20 ms (reset or fault). The supply test runs at 40 ms. Both are done long before 2500 ms. The guard keeps the order safe if the times are changed. |
+| out_app.cpp, same condition (2 branches) | Channel B with an HS test not done at 2500 ms | The HS tests run at 20 ms and 30 ms. Same reason as above. |
+| out_app.cpp, fire confirmation counter | `m_confirmCnt < 0xFF` false (counter full) | At 2 equal commands the mode changes to CRASH, so the counter never passes 2. Saturation guard against overflow. |
+| watchdog_handler.cpp, service condition | 5th cycle reached but less than 3 ms since the last service | With a 1 ms cycle 5 cycles take at least 4 ms. The guard keeps the service out of the closed window (2.22 ms) if the cycle time is ever shortened. |

@@ -22,7 +22,8 @@ public:
                ((uint8_t)(m_entryMs & 0xFFu) == m_entry.get());
     }
     static bool allowed(AfsMode from, AfsMode to);
-    void     testCorrupt() { m_mode.val ^= 0x01u; }     /* test hook (MT-07-26) */
+    void     testCorrupt() { m_mode.val ^= 0x01u; }     /* test hooks (MT-07-26, 49) */
+    void     testCorruptEntry(bool copy) { if (copy) { m_entry.inv ^= 0x01u; } else { m_entryMs ^= 0x01u; } }
 
 private:
     void     set(AfsMode m, uint32_t now);

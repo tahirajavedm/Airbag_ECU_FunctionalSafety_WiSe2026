@@ -25,10 +25,16 @@
 static const uint8_t PIN_RB_HS[AB_COUNT] = {A5, A7};
 static const uint8_t PIN_RB_LS[AB_COUNT] = {A6, A8};
 static const uint8_t PIN_RB_LAMP         = A9;
+static const uint8_t PIN_REF             = A11;   /* LM4040 2.048 V       */
+static const uint8_t PIN_SUP_5V          = A3;    /* 5 V supply, 10k/10k  */
+static const uint8_t PIN_SUP_FIRE        = A4;    /* firing supply        */
 #else
 static const uint8_t PIN_RB_HS[AB_COUNT] = {A3, A5};
 static const uint8_t PIN_RB_LS[AB_COUNT] = {A4, A6};
 static const uint8_t PIN_RB_LAMP         = A7;
+static const uint8_t PIN_REF             = A9;
+static const uint8_t PIN_SUP_5V          = A1;
+static const uint8_t PIN_SUP_FIRE        = A2;
 #endif
 
 class DueHal : public AfsHal {
@@ -62,6 +68,21 @@ public:
         for (uint8_t i = 0; i < 8; i++) { d[i] = f.data.bytes[i]; }
         return true;
     }
+    /* SAM3X reset controller: RSTTYP 0 general, 1 backup, 2 watchdog,
+     * 3 software, 4 user (NRST pin, driven by TPS3430 WDO / TPS3809). */
+    uint8_t resetCause() override {
+        uint32_t t = (RSTC->RSTC_SR & RSTC_SR_RSTTYP_Msk) >> RSTC_SR_RSTTYP_Pos;
+        if (t == 4u) { return RST_EXTERNAL; }
+        if (t == 2u) { return RST_INT_WDT; }
+        if (t == 3u) { return RST_SOFTWARE; }
+        return RST_POWER_ON;
+    }
+    /* General purpose backup register: survives a reset, lost at power off */
+    uint32_t readMarker() override         { return GPBR->SYS_GPBR[0]; }
+    void     writeMarker(uint32_t v) override { GPBR->SYS_GPBR[0] = v; }
+    uint16_t adcRef() override             { return (uint16_t)analogRead(PIN_REF); }
+    uint16_t adcSupply5V() override        { return (uint16_t)analogRead(PIN_SUP_5V); }
+    uint16_t adcFiringSupply() override    { return (uint16_t)analogRead(PIN_SUP_FIRE); }
 };
 
 static DueHal g_hal;
