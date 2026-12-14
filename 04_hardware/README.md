@@ -6,7 +6,7 @@
 
 **Owner:** Chris Rohan Yeeda
 
-**Status:** In progress. HWD v0.5 and block diagram uploaded 2026-12-13, aligned to SRS/SCD v0.2.
+**Status:** Draft v0.6, aligned to SRS/SCD/SWA/VVP v0.3 (2026-12-14)
 
 **Rules**
 - Use the common Word template (folder 01_management/template).
