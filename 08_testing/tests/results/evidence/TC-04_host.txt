@@ -1,0 +1,7 @@
+TC-04  Crash, no baby seat: both airbags fire
+Requirement: SR-01, SR-02
+Verdict: PASS
+
+  ok    both channels ARMED after start-up
+  ok    driver and passenger airbag fired
+  fired at t=3528 (driver) t=3528 (passenger), crash mode at t=3528

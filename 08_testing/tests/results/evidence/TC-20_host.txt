@@ -1,0 +1,9 @@
+TC-20  Safe state per fault type SS-01 to SS-04
+Requirement: SR-18
+Verdict: PASS
+
+  ok    SS-01 (plausibility): FAULT, outputs locked after 1 ms (<= 10)
+  ok    SS-02 (seat invalid): passenger locked after 1 ms (<= 10)
+  ok    SS-03 (range): degraded, lamp after 1 ms, still ARMED
+  ok    SS-04 (crash-detection fault): crash frame blocked after 1 ms
+  ok    SS-04 (CAN fault): SS-04 and lamp 302 ms after the last valid message (timeout 300 ms)

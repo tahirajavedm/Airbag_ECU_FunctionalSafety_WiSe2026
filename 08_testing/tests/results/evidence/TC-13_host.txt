@@ -1,0 +1,13 @@
+TC-13  Power-on self-test passes and fails
+Requirement: SR-11
+Verdict: PASS
+
+  ok    cold start: watchdog test started, marker set, WDI service stopped
+  ok    lamp on during the whole start-up (lamp test)
+  ok    crash values during start-up: no firing
+  ok    self-test passed: ARMED, lamp off
+  power-on to ARMED (host, without hardware delays): 2522 ms
+  ok    watchdog does not reset: self-test fault, FAULT
+  ok    5 V supply out of window: self-test fault, never ARMED
+  ok    LM4040 reference out of window: never ARMED
+  ok    warning lamp broken: lamp fault, never ARMED

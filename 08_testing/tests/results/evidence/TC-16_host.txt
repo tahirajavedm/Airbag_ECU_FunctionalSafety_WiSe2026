@@ -1,0 +1,6 @@
+TC-16  No crash frame without crash
+Requirement: SR-15
+Verdict: PASS
+
+  ok    no-crash values 3 s: no crash frame
+  ok    minor impact 3 s: no crash frame

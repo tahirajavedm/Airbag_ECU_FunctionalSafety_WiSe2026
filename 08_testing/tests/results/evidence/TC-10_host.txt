@@ -1,0 +1,13 @@
+TC-10  Baby-seat input open / shorted: invalid
+Requirement: SR-04, SR-06, SR-12
+Verdict: PASS
+
+  ok    open (0 V): invalid, SS-02, lamp on after 1 ms
+  ok    open (0 V): crash -> driver only
+  ok    open (0 V): Role 6 command forced to both -> passenger still locked (SS-02)
+  ok    short to 3.3 V: invalid, SS-02, lamp on after 1 ms
+  ok    short to 3.3 V: crash -> driver only
+  ok    short to 3.3 V: Role 6 command forced to both -> passenger still locked (SS-02)
+  ok    between bands (1.2 V): invalid, SS-02, lamp on after 1 ms
+  ok    between bands (1.2 V): crash -> driver only
+  ok    between bands (1.2 V): Role 6 command forced to both -> passenger still locked (SS-02)

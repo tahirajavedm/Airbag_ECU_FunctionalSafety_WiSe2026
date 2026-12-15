@@ -1,0 +1,35 @@
+------------------------------------------------------------------------------
+                           GCC Code Coverage Report
+Directory: ../..
+------------------------------------------------------------------------------
+File                                         Lines     Exec  Cover   Missing
+------------------------------------------------------------------------------
+07_software_outputs/firmware/AirbagECU_Out/afs_types.h
+                                                 4        4   100%
+07_software_outputs/firmware/AirbagECU_Out/can_comm.cpp
+                                                69       69   100%
+07_software_outputs/firmware/AirbagECU_Out/fault_manager.cpp
+                                                30       30   100%
+07_software_outputs/firmware/AirbagECU_Out/fault_manager.h
+                                                 8        8   100%
+07_software_outputs/firmware/AirbagECU_Out/mode_manager.cpp
+                                                23       23   100%
+07_software_outputs/firmware/AirbagECU_Out/mode_manager.h
+                                                 7        7   100%
+07_software_outputs/firmware/AirbagECU_Out/out_app.cpp
+                                               195      195   100%
+07_software_outputs/firmware/AirbagECU_Out/out_app.h
+                                                 9        9   100%
+07_software_outputs/firmware/AirbagECU_Out/output_driver.cpp
+                                                36       36   100%
+07_software_outputs/firmware/AirbagECU_Out/output_driver.h
+                                                 3        3   100%
+07_software_outputs/firmware/AirbagECU_Out/output_readback.cpp
+                                                81       81   100%
+07_software_outputs/firmware/AirbagECU_Out/watchdog_handler.cpp
+                                                39       39   100%
+07_software_outputs/firmware/AirbagECU_Out/watchdog_handler.h
+                                                 2        2   100%
+------------------------------------------------------------------------------
+TOTAL                                          506      506   100%
+------------------------------------------------------------------------------

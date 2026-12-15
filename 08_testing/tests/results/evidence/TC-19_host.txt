@@ -1,0 +1,10 @@
+TC-19  Status frame: content and cycle time
+Requirement: SR-17
+Verdict: PASS
+
+  ok    0x052: 260 frames, all 10 ms apart
+  ok    0x052: CRC valid, alive counter +1 per frame
+  ok    0x052: fault status in frame (B2 seat invalid, B3 lamp, B4 SS-02, B5 SW 0x04)
+  ok    0x053: 260 frames, all 10 ms apart
+  ok    0x053: CRC valid, alive counter +1 per frame
+  ok    0x053: fault status in frame (B2 seat invalid, B3 lamp, B4 SS-02, B5 SW 0x04)

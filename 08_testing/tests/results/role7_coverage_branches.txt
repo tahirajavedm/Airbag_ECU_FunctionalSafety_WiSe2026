@@ -1,0 +1,35 @@
+------------------------------------------------------------------------------
+                           GCC Code Coverage Report
+Directory: ../..
+------------------------------------------------------------------------------
+File                                      Branches    Taken  Cover   Missing
+------------------------------------------------------------------------------
+07_software_outputs/firmware/AirbagECU_Out/afs_types.h
+                                                 0        0    --%
+07_software_outputs/firmware/AirbagECU_Out/can_comm.cpp
+                                                48       48   100%
+07_software_outputs/firmware/AirbagECU_Out/fault_manager.cpp
+                                                16       16   100%
+07_software_outputs/firmware/AirbagECU_Out/fault_manager.h
+                                                 6        6   100%
+07_software_outputs/firmware/AirbagECU_Out/mode_manager.cpp
+                                                15       15   100%
+07_software_outputs/firmware/AirbagECU_Out/mode_manager.h
+                                                 8        8   100%
+07_software_outputs/firmware/AirbagECU_Out/out_app.cpp
+                                               186      181    97%   209,210,222
+07_software_outputs/firmware/AirbagECU_Out/out_app.h
+                                                 0        0    --%
+07_software_outputs/firmware/AirbagECU_Out/output_driver.cpp
+                                                12       12   100%
+07_software_outputs/firmware/AirbagECU_Out/output_driver.h
+                                                 0        0    --%
+07_software_outputs/firmware/AirbagECU_Out/output_readback.cpp
+                                                64       64   100%
+07_software_outputs/firmware/AirbagECU_Out/watchdog_handler.cpp
+                                                18       17    94%   50
+07_software_outputs/firmware/AirbagECU_Out/watchdog_handler.h
+                                                 0        0    --%
+------------------------------------------------------------------------------
+TOTAL                                          373      367    98%
+------------------------------------------------------------------------------

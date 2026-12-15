@@ -1,0 +1,8 @@
+TC-09  Baby-seat input toggles: debounce, suppression
+Requirement: SR-04, SR-05
+Verdict: PASS
+
+  ok    toggling seat input (5 ms): invalid, SS-02, lamp on
+  ok    crash after toggling: driver fires, passenger suppressed
+  ok    stable change accepted after 21 ms (debounce 20 ms)
+  SS-02 latched after the change: yes (finding F-02)

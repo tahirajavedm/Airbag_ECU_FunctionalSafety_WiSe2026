@@ -1,0 +1,9 @@
+TC-12  Output read-back differs from command
+Requirement: SR-10
+Verdict: PASS
+
+  ok    HS1 stuck on in ARMED: channel B (own switch) detects, FAULT after 2 ms
+  ok    channel A: FAULT after 12 ms (10 ms lead tolerance AFS_RB_OTHER_LEAD_MS), no firing
+  ok    LS2 stuck on at power-up: HS test of channel B fails, B in FAULT, system never ARMED
+  HS test pulse 50 us with LS2 stuck: model shows 1 ms of squib current (1 ms model grid; real pulse < 100 us, HWD 7.6)
+  ok    LS1 read-back invalid (code 1000): FAULT after 2 ms

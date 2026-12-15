@@ -1,0 +1,7 @@
+TC-11  One sensor disagrees: plausibility fault
+Requirement: SR-09
+Verdict: PASS
+
+  ok    accel 2 stays at rest, accel 1 shows impact: plausibility fault, FAULT after 1 ms, no firing
+  ok    pressure rise without acceleration: plausibility fault, FAULT after 1 ms, no firing
+  ok    impact with rotation (gyro outside frontal band): plausibility fault, FAULT after 1 ms, no firing

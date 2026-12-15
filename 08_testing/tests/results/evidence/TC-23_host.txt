@@ -1,0 +1,23 @@
+TC-23  Matrix: baby seat x crash x fault
+Requirement: SR-02, SR-03, SR-04, SR-18
+Verdict: PASS
+
+  ok    seat none, no crash, no fault: driver off, passenger off
+  ok    seat none, no crash, range: driver off, passenger off
+  ok    seat none, no crash, plausibility: driver off, passenger off
+  ok    seat none, crash, no fault: driver fired, passenger fired
+  ok    seat none, crash, range: driver off, passenger off
+  ok    seat none, crash, plausibility: driver off, passenger off
+  ok    seat baby, no crash, no fault: driver off, passenger off
+  ok    seat baby, no crash, range: driver off, passenger off
+  ok    seat baby, no crash, plausibility: driver off, passenger off
+  ok    seat baby, crash, no fault: driver fired, passenger off
+  ok    seat baby, crash, range: driver off, passenger off
+  ok    seat baby, crash, plausibility: driver off, passenger off
+  ok    seat invalid, no crash, no fault: driver off, passenger off
+  ok    seat invalid, no crash, range: driver off, passenger off
+  ok    seat invalid, no crash, plausibility: driver off, passenger off
+  ok    seat invalid, crash, no fault: driver fired, passenger off
+  ok    seat invalid, crash, range: driver off, passenger off
+  ok    seat invalid, crash, plausibility: driver off, passenger off
+  18 of 18 combinations as expected

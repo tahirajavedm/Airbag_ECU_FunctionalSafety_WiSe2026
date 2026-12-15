@@ -1,0 +1,7 @@
+TC-07  Minor impact below threshold: no firing
+Requirement: SR-03
+Verdict: PASS
+
+  ok    impact 100 codes (threshold 200): no firing, no fault
+  ok    impact 150 codes (threshold 200): no firing, no fault
+  ok    impact 199 codes (threshold 200): no firing, no fault

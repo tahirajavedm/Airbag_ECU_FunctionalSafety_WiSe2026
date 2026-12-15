@@ -1,0 +1,8 @@
+TC-17  Crash-detection fault: crash frame blocked
+Requirement: SR-15
+Verdict: PASS
+
+  ok    range fault stored: SS-04 active
+  airbags after the crash: driver fired, passenger fired
+  ok    crash frame blocked on both channels
+  ok    cross-link loss stored: crash frame blocked

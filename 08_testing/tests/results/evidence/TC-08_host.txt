@@ -1,0 +1,7 @@
+TC-08  Time from crash values to firing output
+Requirement: SR-07
+Verdict: PASS
+
+  first crash sample at t=3525, criterion met (3 votes) at t=3527
+  ok    driver output on 4 ms after the first crash sample (<= 10)
+  ok    passenger output on 4 ms after the first crash sample (<= 10)

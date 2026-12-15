@@ -1,0 +1,14 @@
+TC-02  All sensors at maximum value
+Requirement: SR-08
+Verdict: PASS
+
+  ok    accel 1 (A) at maximum code: no range fault, no firing, no crash frame
+  accel 1 (A): faults6=0x02 mode A=3 B=3
+  ok    accel 2 (B) at maximum code: no range fault, no firing, no crash frame
+  accel 2 (B): faults6=0x02 mode A=3 B=3
+  ok    gyro at maximum code: no range fault, no firing, no crash frame
+  gyro: faults6=0x00 mode A=1 B=1
+  ok    pressure at maximum code: no range fault, no firing, no crash frame
+  pressure: faults6=0x02 mode A=3 B=3
+  ok    all four at maximum code: no range fault, no firing, no crash frame
+  all four: faults6=0x02 mode A=3 B=3

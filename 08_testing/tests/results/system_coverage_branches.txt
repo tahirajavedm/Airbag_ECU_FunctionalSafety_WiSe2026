@@ -1,0 +1,39 @@
+------------------------------------------------------------------------------
+                           GCC Code Coverage Report
+Directory: ../..
+------------------------------------------------------------------------------
+File                                      Branches    Taken  Cover   Missing
+------------------------------------------------------------------------------
+06_software_inputs/firmware/AirbagECU_In/Inputs.h
+                                                70       66    94%   34,62,75,80
+06_software_inputs/firmware/AirbagECU_In/Role6Output.cpp
+                                                28       26    92%   43,44
+07_software_outputs/firmware/AirbagECU_Out/afs_types.h
+                                                 0        0    --%
+07_software_outputs/firmware/AirbagECU_Out/can_comm.cpp
+                                                48       37    77%   65,68,71,74,89,93,105
+07_software_outputs/firmware/AirbagECU_Out/fault_manager.cpp
+                                                16       16   100%
+07_software_outputs/firmware/AirbagECU_Out/fault_manager.h
+                                                 6        4    66%   27
+07_software_outputs/firmware/AirbagECU_Out/mode_manager.cpp
+                                                15       11    73%   23,24,25
+07_software_outputs/firmware/AirbagECU_Out/mode_manager.h
+                                                 6        3    50%   21
+07_software_outputs/firmware/AirbagECU_Out/out_app.cpp
+                                               186      160    86%   40,59,60,61,68,72,73,74,157,158,159,209,210,222,237,238,258
+07_software_outputs/firmware/AirbagECU_Out/out_app.h
+                                                 0        0    --%
+07_software_outputs/firmware/AirbagECU_Out/output_driver.cpp
+                                                12        9    75%   36,50,53
+07_software_outputs/firmware/AirbagECU_Out/output_driver.h
+                                                 0        0    --%
+07_software_outputs/firmware/AirbagECU_Out/output_readback.cpp
+                                                64       51    79%   28,31,53,54,55,67,76,99,130
+07_software_outputs/firmware/AirbagECU_Out/watchdog_handler.cpp
+                                                18       13    72%   31,40,42,50
+07_software_outputs/firmware/AirbagECU_Out/watchdog_handler.h
+                                                 0        0    --%
+------------------------------------------------------------------------------
+TOTAL                                          469      396    84%
+------------------------------------------------------------------------------

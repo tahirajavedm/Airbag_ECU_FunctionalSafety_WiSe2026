@@ -1,0 +1,8 @@
+TC-18  CAN message invalid or missing
+Requirement: SR-16
+Verdict: PASS
+
+  ok    main ECU message missing: CAN fault, SS-04, lamp after 279 ms (timeout 300 + lamp 100)
+  ok    firing still works with a CAN fault
+  ok    3 messages with wrong CRC: CAN fault, lamp on
+  ok    3 messages with wrong length (DLC 1): CAN fault, lamp on

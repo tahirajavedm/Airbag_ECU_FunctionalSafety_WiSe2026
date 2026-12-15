@@ -1,0 +1,16 @@
+TC-24  Fault injection: sensor line, seat line, CAN
+Requirement: SR-06, SR-08, SR-09, SR-16, SR-18
+Verdict: PASS
+
+  ok    accel 1 line open: range fault, lamp, no firing, no crash frame
+  ok    accel 1 short to 3.3 V: range fault, lamp, no firing, no crash frame
+  ok    accel 2 line open: range fault, lamp, no firing, no crash frame
+  ok    accel 2 short to 3.3 V: range fault, lamp, no firing, no crash frame
+  ok    gyro line open: range fault, lamp, no firing, no crash frame
+  ok    gyro short to 3.3 V: range fault, lamp, no firing, no crash frame
+  ok    pressure line open: range fault, lamp, no firing, no crash frame
+  ok    pressure short to 3.3 V: range fault, lamp, no firing, no crash frame
+  ok    seat line open: SS-02
+  ok    seat line short: SS-02
+  ok    CAN message with frozen alive counter: CAN fault, lamp
+  ok    cross link between the boards lost: fault, lamp after 1 ms

@@ -1,0 +1,6 @@
+TC-06  No-crash values: no firing
+Requirement: SR-03
+Verdict: PASS
+
+  ok    no firing in 5 s with no-crash values
+  ok    still ARMED, lamp off

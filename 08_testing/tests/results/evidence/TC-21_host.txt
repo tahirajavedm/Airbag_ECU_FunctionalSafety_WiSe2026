@@ -1,0 +1,9 @@
+TC-21  Watchdog: main loop stops
+Requirement: SR-19
+Verdict: PASS
+
+  ok    loop stopped: no WDI pulse for 22 ms (> 9.35 ms TPS3430 window: reset)
+  ok    first cycle after the stop: flow fault (cycle time > 3 ms)
+  ok    second cycle: FAULT, outputs off
+  ok    after the fault the watchdog is never served again (reset is forced)
+  ok    WDI served every 5 ms (inside the 2.22 to 9.35 ms window)

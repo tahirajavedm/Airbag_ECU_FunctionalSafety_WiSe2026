@@ -1,0 +1,18 @@
+PASS SWM-03  four independent vote conditions
+PASS TC-13  startup inhibit, fresh votes and re-inhibit (host only)
+PASS TC-01/02/03/24  4096 codes per range and seat decoder
+PASS TC-04/06/07  threshold, three ticks and mode inhibit
+PASS TC-11  axis, tolerance, pressure and gyro checks
+PASS TC-05/10/20/23  12 crash x seat x range-fault cases
+PASS TC-09  mismatch, bounce and 20 ms elapsed
+PASS TC-22  64 single-bit injections, persistent inhibit
+PASS SWI-03/04/07  reset, seat debounce, vote timing, link and memory bit 3
+PASS SWI-07  memory fault retained on missing pair
+PASS DueInputs  host ADC stub and pin mapping
+PASS combined  reset, seat settling, request tick 3, confirmation tick 4
+PASS combined  baby seat suppression
+PASS combined  invalid seat and SS-02
+PASS combined  memory fault on both receivers
+PASS combined  missing sample on both receivers
+PASS combined  missing watchdog reset enters FAULT
+PASS combined  invalid supply enters FAULT

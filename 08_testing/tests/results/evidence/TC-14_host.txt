@@ -1,0 +1,7 @@
+TC-14  Warning lamp timing and persistence
+Requirement: SR-12, SR-13
+Verdict: PASS
+
+  ok    lamp off in ARMED without a fault
+  ok    lamp on 1 ms after the fault (<= 100 ms)
+  ok    lamp stays on for 1 s after the value returns (fault stored until power cycle)

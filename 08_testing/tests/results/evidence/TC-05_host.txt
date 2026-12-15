@@ -1,0 +1,8 @@
+TC-05  Crash, baby seat: driver fires, passenger suppressed
+Requirement: SR-02, SR-04
+Verdict: PASS
+
+  ok    both channels ARMED with baby seat
+  ok    driver airbag fired
+  ok    passenger airbag suppressed (never on)
+  ok    Role 6 command forced to both: Role 7 still suppresses passenger

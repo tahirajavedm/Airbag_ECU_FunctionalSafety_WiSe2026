@@ -1,0 +1,54 @@
+Role 7 module tests (SWM-06..SWM-11), pulse 1000 ms
+
+MT-07-01  PASS Power-up: STARTUP, own switches off, lamp on
+MT-07-02  PASS Channel A: ARMED after 2500 ms start-up, lamp off
+MT-07-03  PASS Transition table: 16 mode pairs as SWA 7.5
+MT-07-04  PASS FAULT latched; CRASH leaves only to FAULT
+MT-07-05  PASS Channel B: HS test of both airbags (50 us) passes, then ARMED
+MT-07-06  PASS Channel B: HS does not close in the test -> self-test fault, FAULT
+MT-07-07  PASS Channel B: HS test finds LS stuck on (channel A) -> FAULT
+MT-07-08  PASS Lamp test fails (lamp broken) -> lamp + self-test fault, FAULT
+MT-07-09  PASS Channel A: driver command 2 cycles -> LS1 on, CRASH, <= 2 ms
+MT-07-10  PASS Single or changing commands (glitch) do not fire
+MT-07-11  PASS Pulse length as set, then off; CRASH latched, no 2nd firing
+MT-07-12  PASS Baby seat: passenger never on; seat invalid -> SS-02, lamp
+MT-07-13  PASS Corrupted command: 1 ignored, 3 -> FAULT; never fires
+MT-07-14  PASS Read-back classes at the band limits (HWD 7.6 codes)
+MT-07-15  PASS Channel A: airbag FIRED with own LS off (LS stuck) -> FAULT at once
+MT-07-16  PASS Channel A: other channel HS on alone: 10 ms tolerated, then FAULT
+MT-07-17  PASS Channel A follows channel B within 10 ms: fires, no fault
+MT-07-18  PASS Channel B: own HS stuck on in ARMED -> FAULT after 2 cycles
+MT-07-19  PASS Invalid read-back value: 1 cycle ignored, 2 cycles -> FAULT
+MT-07-20  PASS Channel A fires, channel B never closes -> not confirmed, SS-03
+MT-07-21  PASS Channel B: own HS does not close during pulse -> not confirmed
+MT-07-22  PASS CRASH: other channel drives passenger HS, A suppresses: no fault
+MT-07-23  PASS Fault to safe state mapping as SCD 7.6
+MT-07-24  PASS Plausibility fault: outputs off + FAULT + lamp in same cycle
+MT-07-25  PASS Sensor range fault: lamp on, still armed, crash frame blocked
+MT-07-26  PASS Corrupt mode / fault store -> FLT_MEMORY, FAULT (TC-22)
+MT-07-27  PASS CRC-8 SAE J1850 check value 0x4B
+MT-07-28  PASS Status frame 0x052/0x053 every 10 ms, alive +1, CRC, content
+MT-07-29  PASS Crash frame 0x050 at decision cycle, 3 frames 10 ms apart
+MT-07-30  PASS No crash frame without crash; blocked by plausibility fault
+MT-07-31  PASS Main ECU missing 300 ms: CAN fault, lamp, SS-04; firing still works
+MT-07-32  PASS RX checks: DLC, CRC, alive, range, foreign ID; 3 bad -> fault
+MT-07-33  PASS RX bounded: max 4 messages read per cycle
+MT-07-34  PASS Watchdog serviced every 5th cycle (5 ms, inside 2.22..9.35 ms)
+MT-07-35  PASS Wrong checkpoint order or missing checkpoint: no service, latched
+MT-07-36  PASS Cycle overrun (4 ms) -> flow fault, FAULT, no more service
+MT-07-37  PASS 2 boards: both command crash -> both airbags fire, 2 crash frames
+MT-07-38  PASS 2 boards: only channel A decides crash -> no airbag fires (2oo2)
+MT-07-39  PASS 2 boards: baby seat -> driver fires, passenger never
+MT-07-40  PASS Output driver: empty firing mask switches nothing
+MT-07-41  PASS Watchdog served every 5 ms also in STARTUP (HS test included)
+MT-07-42  PASS A-05: crash event only if 0x050 and 0x051 agree within 20 ms
+MT-07-43  PASS Cold start: watchdog test sets marker and stops WDI service
+MT-07-44  PASS Start after watchdog reset (marker + external reset): passed
+MT-07-45  PASS No reset within 20 ms -> watchdog test failed, FAULT, service again
+MT-07-46  PASS Marker set but reset from internal WDT / power-on -> test failed
+MT-07-47  PASS Supply test: LM4040 reference, 5 V, firing supply at window limits
+MT-07-48  PASS 2 boards, cold start: both run the test, then pass after reset
+MT-07-49  PASS Robustness: other corrupt copies, long faults, counter limits
+MT-07-50  PASS 2 boards: channel B decides first, channel A follows in 3 ms
+
+50 of 50 module tests passed

@@ -1,0 +1,10 @@
+TC-15  Crash frame after firing: content and time
+Requirement: SR-14
+Verdict: PASS
+
+  ok    3 crash frames per channel (0x050: 3, 0x051: 3)
+  ok    first frame 0 ms (A) and 0 ms (B) after the firing decision (<= 20)
+  ok    repeats every 10 ms
+  ok    CRC-8 valid on both frames
+  ok    content: fired bits 0x03, channel bit A=0 B=1 (B0: 0x03 / 0x83)
+  ok    PC main ECU (A-08): valid crash event
