@@ -1,0 +1,17 @@
+digraph modes {
+  rankdir=TB; dpi=200; bgcolor=white; nodesep=0.6;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#EEF2F7", color="#3B5B7A"];
+  edge [fontname="Helvetica", fontsize=9, color="#444444"];
+  start [shape=point, width=0.12];
+  S [label="STARTUP\nown switches off, lamp on\nwatchdog test, supply test\nlamp test, read-back check\nchannel B: HS test (50 us)"];
+  A [label="ARMED\nfiring allowed\nlamp off if no fault", fillcolor="#E5F3E8", color="#2E7D32"];
+  C [label="CRASH\nown switch on for the pulse\ncrash frame, lamp on\nstays until power cycle", fillcolor="#FFF4E0", color="#B26A00"];
+  F [label="FAULT (SS-01)\nown switches off and locked\nlamp on, fault on CAN\nlatched", fillcolor="#FBE7E7", color="#B71C1C"];
+  start -> S [label=" power-on / reset"];
+  S -> A [label=" 2500 ms passed,\n self-test passed"];
+  A -> C [label=" same firing command\n in 2 cycles"];
+  S -> F [label=" self-test failed\n or SS-01 fault", color="#B71C1C", fontcolor="#B71C1C"];
+  A -> F [label=" SS-01 fault", color="#B71C1C", fontcolor="#B71C1C"];
+  C -> F [label=" SS-01 fault\n (SG-01 wins)", color="#B71C1C", fontcolor="#B71C1C"];
+  {rank=same; C; F}
+}

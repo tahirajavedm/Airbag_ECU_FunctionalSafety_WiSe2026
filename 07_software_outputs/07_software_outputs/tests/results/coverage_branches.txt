@@ -1,0 +1,27 @@
+------------------------------------------------------------------------------
+                           GCC Code Coverage Report
+Directory: ..
+------------------------------------------------------------------------------
+File                                      Branches    Taken  Cover   Missing
+------------------------------------------------------------------------------
+firmware/AirbagECU_Out/afs_types.h               0        0    --%
+firmware/AirbagECU_Out/can_comm.cpp             48       48   100%
+firmware/AirbagECU_Out/fault_manager.cpp
+                                                16       16   100%
+firmware/AirbagECU_Out/fault_manager.h           6        6   100%
+firmware/AirbagECU_Out/mode_manager.cpp         15       15   100%
+firmware/AirbagECU_Out/mode_manager.h            8        8   100%
+firmware/AirbagECU_Out/out_app.cpp             200      195    97%   224,225,237
+firmware/AirbagECU_Out/out_app.h                 2        2   100%
+firmware/AirbagECU_Out/output_driver.cpp
+                                                12       12   100%
+firmware/AirbagECU_Out/output_driver.h           0        0    --%
+firmware/AirbagECU_Out/output_readback.cpp
+                                                64       64   100%
+firmware/AirbagECU_Out/watchdog_handler.cpp
+                                                18       17    94%   50
+firmware/AirbagECU_Out/watchdog_handler.h
+                                                 0        0    --%
+------------------------------------------------------------------------------
+TOTAL                                          389      383    98%
+------------------------------------------------------------------------------
