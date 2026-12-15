@@ -8,14 +8,14 @@ Airbag Electronic Control Unit (ECU). Safety analysis, requirements, architectur
 ## Team
 | Topic | Role | Member | GitHub username |
 |---|---|---|---|
-| 1 | Management and safety plan | | |
-| 2 | Hazard analysis | | |
-| 3 | Requirements, V&V plan, top-level software architecture |Vibha Hande | vibha-hande |
-| 4 | Hardware and realization | | |
+| 1 | Management and safety plan | Tahira Javed | tahirajavedm |
+| 2 | Hazard analysis | Janakshi Madulika Kumarage | madulikajanakshi1998-cmd |
+| 3 | Requirements, V&V plan, top-level software architecture | Vibha Hande | vibha-hande |
+| 4 | Hardware and realization | Chris Rohan Yeeda | RohanYeeda |
 | 5 | Calculations and architecture verification | Apeksha Motade | apeksham1810 |
 | 6 | Software: inputs and logic | Shivani Dimri | Shivu2707 |
-| 7 | Software: outputs, CAN and modes |Sakshi Chatane | Sakshi-Chatane|
-| 8 | Testing | | |
+| 7 | Software: outputs, CAN and modes | Sakshi Chatane | Sakshi-Chatane |
+| 8 | Testing | Karthik Kishor | karthikkishor1264 |
 
 ## Folders
 | Folder | Content |
