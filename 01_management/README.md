@@ -4,10 +4,11 @@
 
 **Dependencies:** Starts first. Final collection waits for all.
 
-**Owner:** [name]
+**Owner:** Tahira Javed
 
-**Status:** open
+**Status:** In review. Workbook and safety plan v1.0 uploaded 2026-12-15.
 
 **Contents**
 - `template/` common Word template
-- trace matrix, document list, minutes and safety plan follow
+- `Airbag ECU Management Workbook.xlsx`: trace matrix, trace by requirement, document list, meeting minutes, task tracker, open points
+- `SP-AIRBAG-ECU-001_Safety_Plan.docx`: safety plan v1.0
