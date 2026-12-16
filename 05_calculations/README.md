@@ -6,7 +6,7 @@
 
 **Owner:** Apeksha Motade
 
-**Status:** v0.2 (2026-12-16). Review comments of issue #12 answered: power-on test of SR-11 (LFM SG-01 95.7 %), A-08 confirmed, gyroscope and pressure sensor counted for SG-03 (SWI6 7.6). Based on HARA v0.5, SRS v0.5, SCD v0.6, VVP v0.6, HWD v0.7, TST v0.2. TC-26: pass, open point SG-02 (OP-03, role 2).
+**Status:** v0.2 (2026-12-16). Review comments of issue #12 answered: power-on test of SR-11 (LFM SG-01 95.7 %), A-08 confirmed, gyroscope and pressure sensor counted for SG-03 (SWI6 7.6). Based on HARA v0.5, SRS v0.6, SCD v0.7, VVP v0.7, HWD v0.8, TST v0.3. TC-26: pass, open point SG-02 (OP-03, role 2).
 
 **Files**
 
