@@ -1,4 +1,4 @@
-"""Topic 5 calculation model: FMEDA, SFF, DC, PFD, PFH, CCF, SIL check.
+"""Topic 5 calculation model v0.2: FMEDA, SFF, DC, PFD, PFH, CCF, SIL check.
 
 Airbag ECU, HS Harz Functional Safety portfolio WiSe 2026.
 Formulas: IEC 61508-6 Annex B (simplified equations), IEC 61508-2 Tables 2/3.
@@ -17,7 +17,8 @@ BASE = dict(
     betaD=0.025,      # CCF factor detected
     rate_factor=1.0,  # sensitivity: multiply all failure rates
     dc_shift=0,       # sensitivity: 0 = as claimed, 1 = one Annex A level lower
-    A05=True,         # main ECU needs both crash frames (HWD 7.16)
+    A08=True,         # main ECU needs both crash frames (SD A-08, confirmed by role 7)
+    pot=True,         # power-on test of watchdog, supply monitor and reference (SR-11, SRS v0.5)
 )
 
 # ---------------------------------------------------------------- failure rates (input from HWD 7.13, updated)
@@ -85,6 +86,7 @@ def rows_sg03():
             (ch, "Ceramic capacitors", "FR-11", 3 if ch == "A" else 2, .7, .3, 0, .90, "DM-01", "A"),
         ]
     r += [
+        ("A", "Gyroscope, pressure sensor (plausibility, SWI6 7.6)", "FR-04", 50, .5, .5, 0, .90, "DM-01 range check, DM-02 plausibility fault flag", "B"),
         ("A", "Low-side switches LS1, LS2 (2 x BC337)", "FR-09", 10, .5, .5, 0, .99, "Open: DM-05 output test at power-on with readback", "A"),
         ("B", "High-side switches HS1, HS2 (2 x BC327 + BC337)", "FR-09", 20, .5, .5, 0, .99, "Open: DM-05 output test at power-on with readback", "A"),
         ("C", "Airbag outputs (2 LEDs = squibs)", "FR-14", 10, 0, 1, 0, .99, "Open or short: DM-05 output test (RB LS level)", "A"),
@@ -204,7 +206,7 @@ def evaluate(p=None):
         worst = gA if gA["lD"] >= gB["lD"] else gB
         r = dict(A=gA, B=gB, C=gC, all=allg, items=items)
         arch = cfg["arch"]
-        if sg == "SG-05" and not p["A05"]:
+        if sg == "SG-05" and not p["A08"]:
             arch = "either"
         r["arch"] = arch
         if cfg["mode"] == "PFH":
@@ -240,7 +242,7 @@ def evaluate(p=None):
             if sg == "SG-01":
                 sub("Final elements (HS and LS in series)", pick(["switches"]), 1)
         elif sg == "SG-03":
-            sub("Sensors (acceleration 1, 2; both needed)", pick(["Acceleration"]), 0)
+            sub("Sensors (acceleration 1, 2, gyroscope, pressure; all needed)", pick(["Acceleration", "Gyroscope"]), 0)
             sub("Logic (Due 1, Due 2; both needed)", pick(["Controller", "Regulator", "Watchdog", "Supply monitor", "Reference", "Resistors", "Ceramic"]), 0)
             sub("Final elements (HS, LS, squib, diode)", pick(["switches", "Airbag outputs", "Series resistors", "Diode"]), 0)
         elif sg == "SG-02":
@@ -257,15 +259,15 @@ def evaluate(p=None):
             lam_sr = allg["lS"] + allg["lD"] + allg["lNE"]
             if arch in ("1oo2",):
                 spf_rf = 0.0  # one channel alone cannot violate the goal
-                latent = gA["lDU"] + gB["lDU"] + gA["lNE"] + gB["lNE"]
+                latent = gA["lDU"] + gB["lDU"] + (0 if p["pot"] else gA["lNE"] + gB["lNE"])
                 pmhf = r["value"] if cfg["mode"] == "PFH" else r["value"] / p["T1"]
             elif arch == "1oo2+C":
                 spf_rf = gC["lDU"]
-                latent = gA["lDU"] + gB["lDU"] + allg["lNE"]
+                latent = gA["lDU"] + gB["lDU"] + (0 if p["pot"] else allg["lNE"])
                 pmhf = (gC["lDU"] + 0.0) * FIT
             else:  # series / either
                 spf_rf = allg["lDU"]
-                latent = allg["lNE"]
+                latent = 0 if p["pot"] else allg["lNE"]
                 pmhf = allg["lDU"] * FIT
             r["SPFM"] = 1 - spf_rf / lam_sr
             r["LFM"] = 1 - latent / (lam_sr - spf_rf)
@@ -296,8 +298,8 @@ if __name__ == "__main__":
     # sensitivity
     print("\nSensitivity:")
     cases = [("Baseline", {}), ("Failure rates x2", {"rate_factor": 2}), ("beta 2 % (course)", {"beta": .02, "betaD": .02}),
-             ("beta 10 %", {"beta": .10, "betaD": .05}), ("DC one level lower", {"dc_shift": 1}), ("SG-05 without A-05", {"A05": False}),
-             ("Mission time 10 years", {"T1": 10 * 8760}), ("Mission time 20 years", {"T1": 20 * 8760})]
+             ("beta 10 %", {"beta": .10, "betaD": .05}), ("DC one level lower", {"dc_shift": 1}), ("SG-05 without A-08", {"A08": False}),
+             ("Without power-on test (LFM)", {"pot": False}), ("Mission time 10 years", {"T1": 10 * 8760}), ("Mission time 20 years", {"T1": 20 * 8760})]
     for name, ov in cases:
         _, rr = evaluate(ov)
         print(f"  {name:24s} " + "  ".join(f"{sg}:{fmt(rr[sg]['value'])}{'' if rr[sg]['pass_value'] else '!'}" for sg in rr))
