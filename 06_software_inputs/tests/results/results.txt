@@ -1,5 +1,5 @@
 clang version 20.1.7
-SWI6 v0.2 | SWD-OUT v0.5 | 4a945571be016c1be274c77078bbcc47478dad45
+SWI6 v0.2 | SWD-OUT v0.6 | ddc09a1cfe344e3ff540d489a2138cbf3bb04c37
 
 PASS SWM-03  four independent vote conditions
 PASS TC-13  startup inhibit, fresh votes and re-inhibit (host only)

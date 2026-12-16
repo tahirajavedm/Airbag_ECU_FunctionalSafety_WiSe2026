@@ -4,19 +4,19 @@ import tempfile, subprocess as sp, os, io, zipfile, re
 base=Path(__file__).resolve().parents[1]
 code=base/"firmware/AirbagECU_In"
 os.chdir(code)
-rev='4a945571be016c1be274c77078bbcc47478dad45'
+rev='ddc09a1cfe344e3ff540d489a2138cbf3bb04c37'
 def run(*args,**kw):
     return sp.check_output(args,text=True,**kw)
 with tempfile.TemporaryDirectory() as tmp:
     d=Path(tmp)
-    data=sp.check_output(['git','archive','--format=zip',rev,'07_software_outputs'],cwd=os.environ.get('ROLE6_REPO',base.parent))
+    data=sp.check_output(['git','archive','--format=zip',rev,'07_software_outputs/07_software_outputs'],cwd=os.environ.get('ROLE6_REPO',base.parent))
     zipfile.ZipFile(io.BytesIO(data)).extractall(d)
-    role=d/'07_software_outputs'
+    role=d/'07_software_outputs'/'07_software_outputs'
     fw=role/'firmware/AirbagECU_Out'
     flags=['-std=c++11','-O0','-Wall','-Wextra','-Werror','-DROLE6_HOST_TEST','-I.','-I'+str(base/'tests'),'-I'+str(fw),'-I'+str(role/'tests')]
     instr=['-fprofile-instr-generate','-fcoverage-mapping','-fcoverage-mcdc']
     drivers=[]
-    log=[' '.join(run('clang++','--version').split()[:3]), 'SWI6 v0.2 | SWD-OUT v0.5 | '+rev,'']
+    log=[' '.join(run('clang++','--version').split()[:3]), 'SWI6 v0.2 | SWD-OUT v0.6 | '+rev,'']
     for name,driver in [('unit','tests.cpp'),('adapter','interface_test.cpp'),('combined','integration.cpp')]:
         wrapper=d/(name+'.cpp')
         wrapper.write_text(f'#define main {name}_tests\n#include "{driver}"\n')
