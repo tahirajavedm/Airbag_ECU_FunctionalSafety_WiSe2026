@@ -6,7 +6,7 @@
 
 **Owner:** Chris Rohan Yeeda
 
-**Status:** Final, v0.8 (2026-12-16). HWD_Airbag_ECU_v0.8.docx and block diagram v0.7. Aligned to SRS v0.6, SCD v0.7, SWA v0.6, VVP v0.7 and CALC v0.2. A-08 closed with role 7. Role 4 review of CALC 7.3 and 7.6 in issue #12. All deliverables covered.
+**Status:** v0.8 (2026-12-16), Draft. HWD_Airbag_ECU_v0.8.docx and block diagram v0.7. Aligned to SRS v0.6, SCD v0.7, SWA v0.6, VVP v0.7 and CALC v0.2. A-08 closed with role 7. Role 4 review of CALC 7.3 and 7.6 in issue #12. All deliverables covered.
 
 **Rules**
 - Use the common Word template (folder 01_management/template).
