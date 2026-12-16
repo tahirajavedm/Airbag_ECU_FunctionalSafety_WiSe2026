@@ -28,7 +28,7 @@
 |---|---|
 | System and integration tests TC-01 to TC-24 | 24 of 24 passed |
 | Role 6 module tests (regression) | 18 of 18 groups passed |
-| Role 7 module tests (regression) | 50 of 50 passed |
+| Role 7 module tests (regression) | 53 of 53 passed |
 | Coverage role 6 | Statements, branches, MC/DC 100 % |
 | Coverage role 7 | Lines 100 %, branches 98.4 % (6 gaps accepted) |
 | TC-26 (CALC review) | Values confirmed. SG-02 Route 1H SIL 1 open |
