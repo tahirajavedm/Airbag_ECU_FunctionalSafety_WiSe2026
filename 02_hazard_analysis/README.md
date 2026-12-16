@@ -4,9 +4,9 @@
 
 **Dependencies:** Waits for: 1 (template).
 
-**Owner:** [Janakshi Kumarage]
+**Owner:** Janakshi Madulika Kumarage
 
-**Status:** open
+**Status:** SD v0.4 and HARA v0.5 (2026-12-14), in review. 13 hazards (H-01 to H-13), 5 safety goals (SG-01 to SG-05).
 
 **Rules**
 - Use the common Word template (folder 01_management/template).
