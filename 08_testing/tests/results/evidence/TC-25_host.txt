@@ -1,0 +1,15 @@
+TC-25  Module tests with coverage
+Requirement: SR-21
+Verdict: PASS (Role 7 branch gaps accepted with written reason, VVP 7.3)
+Code: Role 6 SWI6 v0.3, Role 7 SWD-OUT v0.6 (SW 0x05). Run by role 8 on 2026-12-16.
+
+Evidence files (08_testing/tests/results):
+  role6_module_console.txt      Role 6 unit, adapter and combined tests: 18 of 18 groups passed
+  role6_coverage.txt            Role 6 llvm-cov 18: lines 89/89, branches 98/98, MC/DC 30/30 (100 %)
+  role7_module_console.txt      Role 7 module tests MT-07-01 to MT-07-53: 53 of 53 passed
+  role7_coverage_lines.txt      Role 7 gcovr 8.9: lines 516/516 (100 %)
+  role7_coverage_branches.txt   Role 7 gcovr 8.9: branches 383/389 (98.5 %)
+  system_coverage_lines.txt     Roles 6 + 7 in the system tests (information only)
+  system_coverage_branches.txt  Roles 6 + 7 in the system tests (information only)
+Reasons for the 6 Role 7 branch gaps: 07_software_outputs/07_software_outputs/tests/coverage_gaps.md
+Run: 08_testing/tests/run_tests.sh. Report: TST v0.3, 7.6.

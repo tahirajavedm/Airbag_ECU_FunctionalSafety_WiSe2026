@@ -1,0 +1,14 @@
+TC-26  SIL verification (review of CALC)
+Requirement: SR-21, SR-22
+Verdict: PASS with open point (SG-02 Route 1H SIL 1, accepted limit, CALC v0.2 OP-03)
+
+Evidence:
+  05_calculations/CALC_Airbag_ECU_v0.2.docx       Calculation by role 5
+  05_calculations/CALC_Airbag_ECU_model_v0.2.py   Model, re-run by role 8 on 2026-12-16
+Result of the re-run: all values match CALC v0.2.
+  SG-01  PFH 1.6E-09 /h  (target < 1E-07, SIL 3)   Route 1H SIL 3   PASS   LFM 95.7 %
+  SG-02  PFD 4.5E-04     (target < 1E-02, SIL 2)   Route 1H SIL 1   OPEN (one baby-seat switch, HFT 0)
+  SG-03  PFD 4.4E-03     (target < 1E-02, SIL 2)   Route 1H SIL 2   PASS   (was 4.2E-03 in v0.1)
+  SG-04  PFD 4.2E-03     (target < 1E-01, SIL 1)   Route 1H SIL 2   PASS
+  SG-05  PFH 1.6E-09 /h  (target < 1E-06, SIL 2)   Route 1H SIL 3   PASS
+Report: TST v0.3, 7.7.
