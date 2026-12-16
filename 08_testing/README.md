@@ -23,7 +23,7 @@
 | `tests/results/` | Results, coverage, console output |
 | `tests/results/evidence/` | One evidence file per test case, for example `TC-08_host.txt` |
 
-## Results (host model, SW 0x04)
+## Results (host model, SW 0x05)
 | Item | Result |
 |---|---|
 | System and integration tests TC-01 to TC-24 | 24 of 24 passed |
