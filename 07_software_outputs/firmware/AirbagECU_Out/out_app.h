@@ -27,7 +27,11 @@ public:
     AfsMode mode() const          { return m_modes.mode(); }
     uint8_t ownFaults() const     { return m_faults.own(); }
     uint8_t role6Faults() const   { return m_faults.role6(); }
-    uint8_t safeStates() const    { return m_faults.safeStates(); }
+    /* SS-02 is active at once while the seat input is invalid (SR-18);
+     * it is latched until power cycle only after AFS_SEAT_LATCH_MS (F-02). */
+    uint8_t safeStates() const    {
+        return (uint8_t)(m_faults.safeStates() | (m_seatInvalidNow ? SS_02 : 0u));
+    }
     bool    lampOn() const        { return m_out.lampCmd(); }
     uint8_t firedMask() const     { return m_fired.get(); }
     uint8_t channel() const       { return m_ch; }
@@ -57,6 +61,8 @@ private:
     uint8_t         m_lastCmd;
     uint8_t         m_confirmCnt;
     bool            m_psgSuppressed;
+    bool            m_seatInvalidNow;      /* live, not latched (F-02) */
+    uint32_t        m_seatInvalidSince;
     bool            m_hsTested[AB_COUNT];
     uint8_t         m_wdTest;          /* WDT_PENDING / WDT_ACTIVE / WDT_DONE */
     uint32_t        m_wdTestStart;

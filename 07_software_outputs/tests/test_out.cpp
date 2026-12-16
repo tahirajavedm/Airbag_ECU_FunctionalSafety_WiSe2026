@@ -182,14 +182,19 @@ int main()
         f.run(50, r6(BIT_BOTH));
         CHECK(!f.ownOn() && f.app.mode() == MODE_CRASH && f.c.lampA);
     });
-    MT("MT-07-12", "SR-02, SR-04", "Baby seat: passenger never on; seat invalid -> SS-02, lamp", [] {
+    MT("MT-07-12", "SR-02, SR-04, SR-06", "Baby seat: passenger never on; invalid > 100 ms -> SS-02 latched", [] {
         Fx f; f.toArmed();
         f.run(5, r6(BIT_PASSENGER, SEAT_BABY));
         CHECK(!f.ownOn() && f.app.mode() == MODE_ARMED && !f.c.lampA);
         Fx g; g.toArmed();
-        g.run(3, r6(0, SEAT_INVALID));
-        CHECK(g.app.safeStates() & SS_02);
-        CHECK(g.c.lampA && g.app.mode() == MODE_ARMED);
+        g.run(2, r6(0, SEAT_INVALID));
+        CHECK(g.c.lampA && (g.app.safeStates() & SS_02));         /* SS-02 at once */
+        g.run(1, r6(0, SEAT_NONE));                                  /* not latched yet */
+        CHECK((g.app.safeStates() & SS_02) == 0);
+        g.run(2, r6(0, SEAT_INVALID));
+        g.run((int)AFS_SEAT_LATCH_MS, r6(0, SEAT_INVALID));
+        CHECK(g.app.safeStates() & SS_02);                          /* latched */
+        CHECK(g.app.mode() == MODE_ARMED);
         g.run(2, r6(BIT_BOTH, SEAT_NONE));              /* SS-02 stays locked */
         CHECK(g.c.ls[0] && !g.c.ls[1]);
     });
@@ -292,7 +297,7 @@ int main()
             {FLT_MEMORY, 0, SS_01}, {FLT_SELFTEST, 0, SS_01}, {FLT_LAMP, 0, SS_03},
             {FLT_FIRE_NOT_CONF, 0, SS_03}, {0, F6_PLAUSIBILITY, SS_01 | SS_04},
             {0, F6_MEMORY, SS_01}, {0, F6_SEAT_INVALID, SS_02},
-            {0, F6_SENSOR_RANGE, SS_03 | SS_04}, {0, F6_CROSSLINK, SS_03 | SS_04}, {0, 0, 0} };
+            {0, F6_SENSOR_RANGE, SS_03}, {0, F6_CROSSLINK, SS_03}, {0, 0, 0} };
         for (auto &r : tab) {
             FaultManager fm; fm.init(); fm.addOwn(r.own); fm.addRole6(r.f6);
             CHECK(fm.safeStates() == r.ss);
@@ -314,17 +319,24 @@ int main()
         CHECK(!f.ownOn() && !f.c.fired(0));
         CHECK(f.app.mode() == MODE_FAULT && f.c.lampA);
     });
-    MT("MT-07-25", "SR-12, SR-15", "Sensor range fault: lamp on, still armed, crash frame blocked", [] {
+    MT("MT-07-25", "SR-12, SR-14, SR-15", "F-04: stored range fault, later crash: fires and sends crash frame", [] {
         Fx f; f.toArmed();
         f.run(3, r6(0, SEAT_NONE, F6_SENSOR_RANGE));
         CHECK(f.c.lampA && f.app.mode() == MODE_ARMED);
+        CHECK((f.app.safeStates() & SS_04) == 0);
+        f.run(20);                                       /* fault stored, sensor back */
         f.hal.tx.clear();
         f.c.hs[0] = true;
         f.run(2, r6(BIT_DRIVER));
         CHECK(f.c.fired(0));
-        f.run(40);
-        CHECK(f.hal.sent(AFS_CAN_ID_CRASH_A).empty());
-        CHECK(f.app.safeStates() & SS_04);
+        f.run(25);
+        auto v = f.hal.sent(AFS_CAN_ID_CRASH_A);
+        CHECK(v.size() == 3);
+        CHECK(!v.empty() && canCheckFrame8(v[0].d) && (v[0].d[0] & BIT_DRIVER) && (v[0].d[2] & F6_SENSOR_RANGE));
+        Fx g; g.toArmed();                               /* cross-link loss: same */
+        g.run(3, r6(0, SEAT_NONE, F6_CROSSLINK));
+        g.c.hs[0] = true; g.run(2, r6(BIT_DRIVER)); g.run(1);
+        CHECK(g.hal.sent(AFS_CAN_ID_CRASH_A).size() == 1);
     });
     MT("MT-07-26", "SR-20", "Corrupt mode / fault store -> FLT_MEMORY, FAULT (TC-22)", [] {
         Fx f; f.toArmed();
@@ -650,6 +662,50 @@ int main()
         CHECK(d.c.fired(0));
         d.run((int)AFS_FIRE_PULSE_MS + 5);
         CHECK(d.a.ownFaults() == 0 && d.b.ownFaults() == 0);
+    });
+
+    MT("MT-07-51", "SR-04, SR-05, SR-06", "F-02: seat change while driving (20 ms invalid) is not latched", [] {
+        Fx f; f.toArmed();
+        f.run(10, r6(0, SEAT_BABY));                     /* baby seat fitted */
+        f.run(21, r6(0, SEAT_INVALID, F6_SEAT_INVALID)); /* role 6 debounces the change */
+        CHECK(f.c.lampA);                                /* lamp during the change */
+        f.run(2, r6(0, SEAT_NONE));                      /* stable: no baby seat */
+        CHECK((f.app.safeStates() & SS_02) == 0 && !f.c.lampA);
+        f.c.hs[0] = f.c.hs[1] = true;
+        f.run(2, r6(BIT_BOTH, SEAT_NONE));
+        CHECK(f.c.ls[0] && f.c.ls[1]);                   /* passenger available again */
+        /* toggling input: invalid for > 100 ms -> latched */
+        Fx g; g.toArmed();
+        for (int i = 0; i < 8; i++) { g.run(15, r6(0, SEAT_INVALID, F6_SEAT_INVALID)); g.run(1, r6(0, SEAT_INVALID)); }
+        CHECK(g.app.safeStates() & SS_02);
+    });
+    MT("MT-07-52", "SR-14, SR-15", "F-04 with 2 boards: range fault stored, crash -> A-08 crash event", [] {
+        Dual d;
+        d.run((int)AFS_STARTUP_MS + 2);
+        d.run(5, r6(0, SEAT_NONE, F6_SENSOR_RANGE), r6(0, SEAT_NONE, F6_SENSOR_RANGE));
+        d.run(50);
+        d.run(2, r6(BIT_BOTH), r6(BIT_BOTH));
+        auto a = d.ha.sent(AFS_CAN_ID_CRASH_A); auto b = d.hb.sent(AFS_CAN_ID_CRASH_B);
+        CHECK(!a.empty() && !b.empty());
+        CHECK(!a.empty() && !b.empty() && a05CrashEvent(a[0].d, a[0].t, b[0].d, b[0].t));
+        Dual e;                                          /* plausibility: blocked */
+        e.run((int)AFS_STARTUP_MS + 2);
+        e.run(2, r6(BIT_BOTH, SEAT_NONE, F6_PLAUSIBILITY), r6(BIT_BOTH, SEAT_NONE, F6_PLAUSIBILITY));
+        e.run(30);
+        CHECK(e.ha.sent(AFS_CAN_ID_CRASH_A).empty() && e.hb.sent(AFS_CAN_ID_CRASH_B).empty());
+        CHECK(e.c.firedAt[0] < 0);
+    });
+
+    MT("MT-07-53", "SR-06, SR-15", "Seat fault flag alone; plausibility fault after a crash stops repeats", [] {
+        Fx f; f.toArmed();
+        f.run(2, r6(0, SEAT_NONE, F6_SEAT_INVALID));     /* flag only, state 0 */
+        CHECK(f.c.lampA && (f.app.safeStates() & SS_02));   /* SS-02 live */
+        f.run(2, r6(BIT_PASSENGER, SEAT_NONE, F6_SEAT_INVALID));
+        CHECK(!f.c.ls[1]);                               /* passenger off */
+        Fx g; g.toArmed(); g.hal.tx.clear();
+        g.c.hs[0] = true; g.run(2, r6(BIT_DRIVER));      /* crash frame 1 sent */
+        g.run(30, r6(0, SEAT_NONE, F6_PLAUSIBILITY));    /* repeats blocked */
+        CHECK(g.hal.sent(AFS_CAN_ID_CRASH_A).size() == 1);
     });
 
     /* ---- Summary and report files -------------------------------------- */

@@ -1,7 +1,7 @@
 # Role 7 module test report (TC-25, TC-22)
 
-Software version 0x04, fire pulse 5 ms. PC, g++, FakeHal circuit model.  
-Result: **50 of 50 passed**
+Software version 0x05, fire pulse 5 ms. PC, g++, FakeHal circuit model.  
+Result: **53 of 53 passed**
 
 | ID | SR | Test | Result |
 |---|---|---|---|
@@ -16,7 +16,7 @@ Result: **50 of 50 passed**
 | MT-07-09 | SR-01, SR-07 | Channel A: driver command 2 cycles -> LS1 on, CRASH, <= 2 ms | PASS |
 | MT-07-10 | SR-03 | Single or changing commands (glitch) do not fire | PASS |
 | MT-07-11 | SR-07 | Pulse length as set, then off; CRASH latched, no 2nd firing | PASS |
-| MT-07-12 | SR-02, SR-04 | Baby seat: passenger never on; seat invalid -> SS-02, lamp | PASS |
+| MT-07-12 | SR-02, SR-04, SR-06 | Baby seat: passenger never on; invalid > 100 ms -> SS-02 latched | PASS |
 | MT-07-13 | SR-18, SR-20 | Corrupted command: 1 ignored, 3 -> FAULT; never fires | PASS |
 | MT-07-14 | SR-10 | Read-back classes at the band limits (HWD 7.6 codes) | PASS |
 | MT-07-15 | SR-10 | Channel A: airbag FIRED with own LS off (LS stuck) -> FAULT at once | PASS |
@@ -29,7 +29,7 @@ Result: **50 of 50 passed**
 | MT-07-22 | SR-04 | CRASH: other channel drives passenger HS, A suppresses: no fault | PASS |
 | MT-07-23 | SR-18 | Fault to safe state mapping as SCD 7.6 | PASS |
 | MT-07-24 | SR-12, SR-18 | Plausibility fault: outputs off + FAULT + lamp in same cycle | PASS |
-| MT-07-25 | SR-12, SR-15 | Sensor range fault: lamp on, still armed, crash frame blocked | PASS |
+| MT-07-25 | SR-12, SR-14, SR-15 | F-04: stored range fault, later crash: fires and sends crash frame | PASS |
 | MT-07-26 | SR-20 | Corrupt mode / fault store -> FLT_MEMORY, FAULT (TC-22) | PASS |
 | MT-07-27 | SR-16, SR-17 | CRC-8 SAE J1850 check value 0x4B | PASS |
 | MT-07-28 | SR-17 | Status frame 0x052/0x053 every 10 ms, alive +1, CRC, content | PASS |
@@ -55,3 +55,6 @@ Result: **50 of 50 passed**
 | MT-07-48 | SR-11 | 2 boards, cold start: both run the test, then pass after reset | PASS |
 | MT-07-49 | SR-20, SR-10 | Robustness: other corrupt copies, long faults, counter limits | PASS |
 | MT-07-50 | SR-01, SR-10 | 2 boards: channel B decides first, channel A follows in 3 ms | PASS |
+| MT-07-51 | SR-04, SR-05, SR-06 | F-02: seat change while driving (20 ms invalid) is not latched | PASS |
+| MT-07-52 | SR-14, SR-15 | F-04 with 2 boards: range fault stored, crash -> A-08 crash event | PASS |
+| MT-07-53 | SR-06, SR-15 | Seat fault flag alone; plausibility fault after a crash stops repeats | PASS |

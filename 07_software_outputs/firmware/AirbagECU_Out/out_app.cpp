@@ -29,6 +29,8 @@ void OutApp::init(AfsHal *hal, uint8_t channel)
     m_lastCmd       = 0u;
     m_confirmCnt    = 0u;
     m_psgSuppressed = true;
+    m_seatInvalidNow   = false;
+    m_seatInvalidSince = now;
     m_hsTested[AB_DRIVER]    = false;
     m_hsTested[AB_PASSENGER] = false;
     m_supplyTested  = false;
@@ -74,14 +76,26 @@ void OutApp::step(const Role6Output &in)
             m_faults.addOwn(FLT_INPUT_INTEG);
         }
     }
-    m_faults.addRole6(in.faults6);                                  /* SWI-07 */
+    m_faults.addRole6((uint8_t)(in.faults6 & (uint8_t)~F6_SEAT_INVALID)); /* SWI-07 */
     uint8_t seat = (in.seatState <= SEAT_INVALID) ? in.seatState : SEAT_INVALID;
-    if (seat == SEAT_INVALID) {
-        m_faults.addRole6(F6_SEAT_INVALID);
+    /* F-02: invalid seat = passenger off + lamp at once; latch SS-02 only
+     * if it lasts longer than AFS_SEAT_LATCH_MS. */
+    bool seatInvalid = (seat == SEAT_INVALID) || ((in.faults6 & F6_SEAT_INVALID) != 0u);
+    if (seatInvalid) {
+        if (!m_seatInvalidNow) {
+            m_seatInvalidNow   = true;
+            m_seatInvalidSince = now;
+        } else if ((now - m_seatInvalidSince) > AFS_SEAT_LATCH_MS) {
+            m_faults.addRole6(F6_SEAT_INVALID);                     /* SS-02 */
+        } else {
+            /* within the debounce time of a seat change */
+        }
+    } else {
+        m_seatInvalidNow = false;
     }
     /* SR-04, SWR-05: passenger only with valid "no baby seat" (2nd check
      * after SWM-03; SS-02 lock from the fault manager). */
-    m_psgSuppressed = (seat != SEAT_NONE) || m_faults.passengerLocked();
+    m_psgSuppressed = (seat != SEAT_NONE) || m_seatInvalidNow || m_faults.passengerLocked();
     if (m_psgSuppressed) {
         cmd &= (uint8_t)~BIT_PASSENGER;
     }
@@ -103,7 +117,8 @@ void OutApp::step(const Role6Output &in)
     if (m_faults.passengerLocked()) {                       /* SS-02        */
         m_out.setAirbag(AB_PASSENGER, false);
     }
-    bool lamp = (mode() != MODE_ARMED) || m_faults.lampRequest();  /* SR-12/13 */
+    bool lamp = (mode() != MODE_ARMED) || m_faults.lampRequest() ||  /* SR-12/13 */
+                m_seatInvalidNow;
     m_out.setLamp(lamp);
     if (m_rb.lampFault(lamp)) {
         m_faults.addOwn(FLT_LAMP);
@@ -290,7 +305,7 @@ void OutApp::runCan(uint8_t seat, uint32_t now, bool event)
         s.channel       = m_ch;
         s.mode          = (uint8_t)mode();
         s.ownFaults     = ownFaults();
-        s.faults6       = role6Faults();
+        s.faults6       = (uint8_t)(role6Faults() | (m_seatInvalidNow ? F6_SEAT_INVALID : 0u));
         s.seat          = seat;
         s.lamp          = m_out.lampCmd() ? 1u : 0u;
         s.psgSuppressed = m_psgSuppressed ? 1u : 0u;

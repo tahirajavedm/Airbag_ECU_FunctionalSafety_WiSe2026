@@ -9,7 +9,7 @@
 
 #include <stdint.h>
 
-#define AFS_SW_VERSION            0x04u
+#define AFS_SW_VERSION            0x05u
 
 /* ---- Timing (SRS 7.7, SWR-01) ------------------------------------------ */
 #define AFS_CYCLE_MS              1u      /* cyclic loop, SWR-01                 */
@@ -65,6 +65,13 @@
 #define AFS_RB_OTHER_LEAD_MS      10u     /* chan. A: other channel may fire     */
                                           /* first; = firing deadline SR-07      */
 #define AFS_RB_HS_MISSING         3u      /* chan. B: own HS does not close      */
+
+/* ---- Seat input invalid (SR-04, SR-06, DM-10, finding F-02) -----------
+ * Invalid seat state: passenger off and lamp on at once (not latched).
+ * Latched SS-02 (until power cycle) only if invalid lasts > 100 ms
+ * (open, short, toggling). A normal seat change (role 6 debounce 20 ms)
+ * passes without latching.                                              */
+#define AFS_SEAT_LATCH_MS         100u
 
 /* ---- Input from Role 6 (SWI-04) ---------------------------------------- */
 #define AFS_INPUT_BAD_LIMIT       3u
