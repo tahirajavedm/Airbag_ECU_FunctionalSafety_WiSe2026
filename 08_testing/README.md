@@ -4,9 +4,9 @@
 
 **Dependencies:** Waits for: 4, 6 and 7. Test cases come from the V&V plan of 3.
 
-**Owner:** Karthik Kishore
+**Owner:** Karthik Kishor
 
-**Status:** TST v0.2, reviewed by role 1 (2026-12-15). Host tests are the final result (group decision 2026-12-10). Board tests optional.
+**Status:** TST v0.3 (2026-12-16), all tests repeated on SWD-OUT v0.6 and CALC v0.2. Host tests are the final result (group decision 2026-12-10). Board tests optional.
 
 **Rules**
 - Use the common Word template (folder 01_management/template).
@@ -16,7 +16,7 @@
 ## Content
 | Path | Content |
 |---|---|
-| `TST_Airbag_ECU_v0.2.docx` | Test report TC-01 to TC-26, time limits, coverage, findings F-01 to F-04 |
+| `TST_Airbag_ECU_v0.3.docx` | Test report TC-01 to TC-26, time limits, coverage, findings F-01 to F-04 |
 | `Role8_trace_rows.xlsx` | Rows for the trace matrix and the document list (role 1 copies them in) |
 | `tests/system_test.cpp` | Integration and system tests TC-01 to TC-24 (host model) |
 | `tests/run_tests.sh` | Runs the system tests and the module tests of roles 6 and 7 with coverage |
