@@ -6,7 +6,7 @@
 
 **Owner:** Sakshi Chatane
 
-**Status:** SWD-OUT v0.6, code SW 0x05, in review (reviewer: role 6, Shivani)
+**Status:** **Status:** v0.6 done, reviewed by role 6 (Shivani, #13, no findings). F-02 (#15) and F-04 fixed, OP-04, OP-05, OP-08, OP-11 closed.
 
 **Rules**
 - Use the common Word template (folder 01_management/template).
@@ -46,7 +46,7 @@
 pip install gcovr
 ./tests/run_tests.sh
 ```
-Result SW 0x04: 50 of 50 passed (lab and target build). Statement coverage 100 %, branch coverage 98.4 % (6 defensive branches, reasons in `tests/coverage_gaps.md`).
+Result SW 0x05: 53 of 53 passed (lab and target build). Statement coverage 100 %, branch coverage 98.5 % (6 defensive branches, reasons in `tests/coverage_gaps.md`).
 
 ## Interface to Role 6
 Role 6 implements `void role6GetOutput(Role6Output *o)` (struct in `afs_types.h`): `fireCmd`, `fireCmdInv` (= ~fireCmd), `seatState` (0 none, 1 baby seat, 2 invalid), `faults6` (bit0 range, bit1 plausibility, bit2 seat invalid, bit3 memory, bit4 cross link).
