@@ -6,7 +6,7 @@
 
 **Owner:** Sakshi Chatane
 
-**Status:** **Status:** v0.6 done, reviewed by role 6 (Shivani, #13, no findings). F-02 (#15) and F-04 fixed, OP-04, OP-05, OP-08, OP-11 closed.
+**Status:** v0.6 done, reviewed by role 6 (Shivani, #13, no findings). F-02 (#15) and F-04 fixed, OP-04, OP-05, OP-08, OP-11 closed.
 
 **Rules**
 - Use the common Word template (folder 01_management/template).
