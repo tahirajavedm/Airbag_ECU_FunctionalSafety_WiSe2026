@@ -6,7 +6,7 @@
 
 **Owner:** Sakshi Chatane
 
-**Status:** v0.5 in review (reviewer: role 6, Shivani)
+**Status:** SWD-OUT v0.6, code SW 0x05, in review (reviewer: role 6, Shivani)
 
 **Rules**
 - Use the common Word template (folder 01_management/template).
@@ -16,7 +16,7 @@
 ## Content
 | Path | Content |
 |---|---|
-| `docs/SWD-OUT_Airbag_ECU_v0.5.docx` | Module design SWM-06 to SWM-11, CAN frames, trace, module test results |
+| `docs/SWD-OUT_Airbag_ECU_v0.6.docx` | Module design SWM-06 to SWM-11, CAN frames, trace, module test results |
 | `docs/Role7_trace_rows.xlsx` | Rows for the trace matrix and the document list (role 1 copies them in) |
 | `docs/fig/` | Figures (Graphviz `.dot` source and `.png`) |
 | `firmware/AirbagECU_Out/` | Arduino Due code. Same code on both boards |
