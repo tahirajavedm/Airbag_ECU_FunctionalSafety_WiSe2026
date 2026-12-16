@@ -100,7 +100,7 @@ flowchart TD
 All 18 host groups passed, including seven combined scenarios. The interface build used the exact afs_types.h from ddc09a1. See [results.txt](tests/results/results.txt). Build against the Role 7 header from the same revision. For a checkout with the v0.6 layout at ddc09a1, run from this directory:
 
 ```sh
-g++ -std=c++11 -Wall -Wextra -Werror -DROLE6_HOST_TEST -I ../07_software_outputs/07_software_outputs/firmware/AirbagECU_Out -Ifirmware/AirbagECU_In firmware/AirbagECU_In/Role6Output.cpp tests/interface_test.cpp -o interface_test.exe
+g++ -std=c++11 -Wall -Wextra -Werror -DROLE6_HOST_TEST -I ../07_software_outputs/firmware/AirbagECU_Out -Ifirmware/AirbagECU_In firmware/AirbagECU_In/Role6Output.cpp tests/interface_test.cpp -o interface_test.exe
 ./interface_test.exe
 ```
 
