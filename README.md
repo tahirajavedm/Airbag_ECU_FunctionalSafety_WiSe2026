@@ -22,7 +22,7 @@ Airbag Electronic Control Unit (ECU). Safety analysis, requirements, architectur
 |---|---|
 | 01_management | Safety plan, template, trace matrix, document list, minutes |
 | 02_hazard_analysis | HARA, SIL/ASIL, safety goals |
-| 03_requirements | SRS, safety concept, safe states, V&V plan, software architecture |
+| 03_requirements | SRS, safety concept and safe states, V&V plan, software architecture |
 | 04_hardware | Architecture, components, data sheets, realization concept |
 | 05_calculations | SFF, DC, PFD, PFH, common cause, SIL verification |
 | 06_software_inputs | Code and design for inputs and logic |
